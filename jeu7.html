@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 07 - Vrai ou Faux Multivers</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --green: #00ff66;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #03070e;
+            --panel-bg: rgba(6, 18, 32, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 75, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #02050a 0%, #061224 50%, #02050a 100%);
+            z-index: -3;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(4, 12, 24, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--cyan-dim);
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+
+        /* Écran d'accueil / Règles du jeu */
+        #gameBriefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .briefing-badge {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #00ff66, #ffffff, #ff2a4b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #0088ff, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.85);
+        }
+
+        /* ================= ZONE DE JEU 7 : VRAI OU FAUX ================= */
+        #game7PlayArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .tf-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 12px 22px;
+            border-radius: 8px;
+            border: 1px solid var(--cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .tf-card {
+            width: 100%;
+            background: rgba(12, 18, 35, 0.92);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 34px 30px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .universe-badge {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-bottom: 18px;
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+        }
+
+        .statement-text {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 30px;
+            line-height: 1.45;
+        }
+
+        .tf-buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            width: 100%;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .tf-buttons-grid { grid-template-columns: 1fr; }
+        }
+
+        .tf-btn {
+            padding: 22px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.25s;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-true {
+            background: rgba(0, 255, 102, 0.14);
+            border: 2px solid var(--green);
+            color: var(--green);
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.2);
+        }
+
+        .btn-true:hover:not(:disabled) {
+            background: var(--green);
+            color: #000;
+            box-shadow: 0 0 25px var(--green);
+            transform: translateY(-3px);
+        }
+
+        .btn-false {
+            background: rgba(255, 42, 75, 0.14);
+            border: 2px solid var(--red);
+            color: #ff6b81;
+            box-shadow: 0 0 15px rgba(255, 42, 75, 0.2);
+        }
+
+        .btn-false:hover:not(:disabled) {
+            background: var(--red);
+            color: #fff;
+            box-shadow: 0 0 25px var(--red);
+            transform: translateY(-3px);
+        }
+
+        .tf-btn:disabled {
+            cursor: default;
+            opacity: 0.45;
+        }
+
+        .tf-btn.verdict-winner {
+            opacity: 1 !important;
+            transform: scale(1.03);
+        }
+
+        .btn-true.verdict-winner {
+            background: var(--green);
+            color: #000;
+            box-shadow: 0 0 28px var(--green);
+        }
+
+        .btn-false.verdict-winner {
+            background: var(--red);
+            color: #fff;
+            box-shadow: 0 0 28px var(--red);
+        }
+
+        /* Encadré d'explication après réponse */
+        .explanation-box {
+            display: none;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            border-left: 4px solid var(--gold);
+            padding: 16px 20px;
+            border-radius: 6px;
+            text-align: left;
+            margin-bottom: 22px;
+            animation: popIn 0.3s ease-out;
+        }
+
+        .explanation-status {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .explanation-detail {
+            font-size: 1.1rem;
+            color: #d8f3ff;
+            line-height: 1.4;
+        }
+
+        .next-btn {
+            display: none;
+            padding: 14px 32px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            border: none;
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .next-btn:hover {
+            background: #fff;
+            box-shadow: 0 0 25px #fff;
+            transform: scale(1.04);
+        }
+
+        /* Modal global de fin */
+        #globalModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0d131f;
+            border: 3px solid var(--gold);
+            padding: 38px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.5);
+            animation: popIn 0.45s ease-out;
+        }
+
+        .modal-content h2 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-top: 0; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 13px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:hover { background: #ffe680; transform: scale(1.05); }
+
+        /* Footer */
+        footer {
+            padding: 12px 28px;
+            border-top: 1px solid rgba(0, 240, 255, 0.18);
+            background: rgba(2, 8, 16, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: rgba(224, 247, 255, 0.55);
+            z-index: 10;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil HUB</a>
+            <button class="nav-btn reset-btn-top" onclick="resetTFGame()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Règles du jeu -->
+    <div id="gameBriefingScreen">
+        <div class="briefing-badge">MODULE 07 // BRIEFING TACTIQUE</div>
+        <h2 class="briefing-title">VRAI OU FAUX // CINÉ & SÉRIES</h2>
+        
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Déroulement du Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. 20 Affirmations Équilibrées :</strong> Tirées parmi 50 affirmations Vraies et 50 Fausses sur les films et séries Marvel & DC.</li>
+                <li><strong>2. Mélange Anti-Série :</strong> L'algorithme empêche d'avoir plus de 3 fois la même réponse d'affilée.</li>
+                <li><strong>3. Vote Rapide du Tchat :</strong> La communauté tranche en direct entre <strong>VRAI</strong> et <strong>FAUX</strong>.</li>
+            </ul>
+        </div>
+
+        <button class="start-match-btn" onclick="startTFGame()">
+            ▶ Lancer le Vrai ou Faux
+        </button>
+    </div>
+
+    <!-- Zone principale du Jeu 7 -->
+    <div id="game7PlayArea">
+        <div class="tf-header">
+            <div style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">
+                MANCHE // <span id="tfRoundIndicator">AFFIRMATION 1 / 20</span>
+            </div>
+            <div style="color: var(--cyan); font-weight: bold;">
+                SCORE : <span id="tfScoreDisplay" style="color: #fff;">0</span> / 20
+            </div>
+        </div>
+
+        <div class="tf-card">
+            <div class="universe-badge" id="universeBadge">UNIVERS CINÉ & SÉRIES</div>
+            <div class="statement-text" id="statementText">Chargement de l'affirmation...</div>
+
+            <div class="tf-buttons-grid">
+                <button class="tf-btn btn-true" id="btnTrue" onclick="submitTF(true)">
+                    🟢 VRAI
+                </button>
+                <button class="tf-btn btn-false" id="btnFalse" onclick="submitTF(false)">
+                    🔴 FAUX
+                </button>
+            </div>
+
+            <div class="explanation-box" id="explanationBox">
+                <div class="explanation-status" id="explanationStatus">VERDICT</div>
+                <div class="explanation-detail" id="explanationDetail">Explication détaillée...</div>
+            </div>
+
+            <button class="next-btn" id="nextStatementBtn" onclick="nextStatement()">
+                Affirmation Suivante ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- Pop-up Global de fin -->
+    <div id="globalModal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold); margin-bottom: 10px; font-family: 'Orbitron', sans-serif;">SESSION TERMINÉE !</h3>
+            <h2 id="globalResultTitle" style="color: var(--cyan);">BILAN DU TCHAT</h2>
+            <p id="globalScoreText" style="font-size: 1.3rem; margin: 20px 0;"></p>
+            <button class="restart-btn" onclick="resetTFGame()">🔄 Nouvelle Session (20 questions)</button>
+        </div>
+    </div>
+
+    <footer>
+        <div>STARK INDUSTRIES // WAYNE TECH MULTIVERSE INTERFACE</div>
+        <div class="creator-tag">SYSTEM ARCHITECT // <strong>Lexy.dev</strong></div>
+    </footer>
+
+    <script>
+        let sfxEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.12, vol = 0.06) {
+            if (!sfxEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // Base de données équilibrée : 50 VRAIS et 50 FAUX (Films et Séries Marvel & DC uniquement)
+        const tfDatabase = [
+            // --- 50 AFFIRMATIONS VRAIES ---
+            { u: "MCU // FILMS", s: "Dans le premier Iron Man de 2008, le réacteur Arc sur la poitrine de Tony Stark lui sert à empêcher des éclats d'obus d'atteindre son cœur.", a: true, e: "VRAI : Le réacteur alimente un électro-aimant qui retient les éclats métalliques." },
+            { u: "MCU // FILMS", s: "Dans l'univers cinématographique Marvel, la Pierre de l'Espace était initialement cachée à l'intérieur du Tesseract.", a: true, e: "VRAI : Thanos brise le cube bleu du Tesseract au début d'Infinity War pour en extraire la Pierre de l'Espace." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série Loki, le variant alligator du dieu de la malice se nomme officiellement Alligator Loki.", a: true, e: "VRAI : Il apparaît dans le Néant aux côtés de Classic Loki et Kid Loki." },
+            { u: "MCU // FILMS", s: "Dans le film Captain America: Civil War, l'affrontement entre les deux camps de héros se déroule dans un aéroport en Allemagne.", a: true, e: "VRAI : La bataille oppose la Team Iron Man et la Team Cap à l'aéroport de Leipzig-Halle." },
+            { u: "DC // FILMS", s: "Dans l'univers cinématographique DC, l'identité civile de Wonder Woman dans le monde des humains est Diana Prince.", a: true, e: "VRAI : Elle travaille notamment comme restauratrice d'antiquités au musée du Louvre." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série WandaVision, l'intrigue étrange se déroule dans la petite ville fictive de Westview.", a: true, e: "VRAI : Wanda enferme toute la ville du New Jersey sous un dôme magique appelé le Hex." },
+            { u: "MCU // FILMS", s: "Dans le film Thor: Ragnarok, le marteau Mjolnir de Thor est réduit en miettes par sa propre sœur, Hela.", a: true, e: "VRAI : Hela arrête le marteau à main nue et le détruit dès leur première rencontre sur Terre." },
+            { u: "DC // FILMS", s: "Dans le film Aquaman (2018), le demi-frère d'Arthur Curry qui règne sur Atlantis s'appelle Orm.", a: true, e: "VRAI : Le roi Orm cherche à unir les royaumes sous-marins pour déclarer la guerre à la surface." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série Hawkeye, la jeune archère qui seconde Clint Barton s'appelle Kate Bishop.", a: true, e: "VRAI : Elle reprend progressivement le flambeau d'archer aux côtés de Clint à New York." },
+            { u: "MCU // FILMS", s: "Dans le film Avengers: Infinity War, Thanos réussit à éliminer la moitié de la vie dans l'univers en claquant des doigts.", a: true, e: "VRAI : L'Éclipse (le Blip) fait disparaître la moitié des êtres vivants pendant cinq ans." },
+            { u: "MARVEL // FILMS", s: "Dans la trilogie Spider-Man de Sam Raimi avec Tobey Maguire, Peter Parker produit ses toiles de manière organique depuis ses poignets.", a: true, e: "VRAI : Contrairement aux versions d'Andrew Garfield et Tom Holland qui utilisent des lance-toiles mécaniques." },
+            { u: "DC // FILMS", s: "Dans le film The Batman (2022) réalisé par Matt Reeves, l'antagoniste principal traqué par le Chevalier Noir est l'Homme-Mystère.", a: true, e: "VRAI : Le Riddler laisse des énigmes sur chaque scène de crime à Gotham." },
+            { u: "DC // SÉRIES", s: "Dans la série The Flash de la CW, Barry Allen obtient sa super-vitesse suite à l'explosion d'un accélérateur de particules.", a: true, e: "VRAI : L'explosion de S.T.A.R. Labs déclenche l'orage qui frappe son laboratoire." },
+            { u: "MCU // FILMS", s: "Dans le film Captain America: First Avenger, Steve Rogers devient un super-soldat grâce au sérum du Dr Erskine.", a: true, e: "VRAI : L'expérience se déroule à Brooklyn sous le nom de Projet Renaissance." },
+            { u: "DC // FILMS", s: "Dans le film Suicide Squad (2016), le personnage de Harley Quinn est interprété par l'actrice Margot Robbie.", a: true, e: "VRAI : Elle reprendra ensuite le rôle dans Birds of Prey et The Suicide Squad." },
+            { u: "MCU // FILMS", s: "Dans le MCU, le nom du royaume africain ultra-technologique riche en vibranium est le Wakanda.", a: true, e: "VRAI : Dirigé par le roi T'Chaka puis par son fils T'Challa." },
+            { u: "DC // SÉRIES", s: "Dans la série Arrow, le véritable nom du justicier à l'arc de Starling City est Oliver Queen.", a: true, e: "VRAI : Il revient après avoir passé cinq ans naufragé sur l'île de Lian Yu." },
+            { u: "MCU // FILMS", s: "Dans le film Doctor Strange in the Multiverse of Madness, le sorcier suprême voyage à travers plusieurs univers parallèles.", a: true, e: "VRAI : Il est accompagné d'America Chavez qui possède le pouvoir d'ouvrir des portails interdimensionnels." },
+            { u: "MCU // FILMS", s: "Dans le film Iron Man 3, le terroriste connu sous le nom du Mandarin s'avère être un acteur britannique nommé Trevor Slattery.", a: true, e: "VRAI : Il a été engagé par Aldrich Killian pour servir de couverture médiatique." },
+            { u: "DC // FILMS", s: "Dans le film Batman v Superman, les deux héros cessent de se battre après avoir réalisé que leurs mères portent le même prénom : Martha.", a: true, e: "VRAI : Martha Wayne pour Bruce et Martha Kent pour Clark." },
+            { u: "MCU // FILMS", s: "Dans le MCU, le chat de Carol Danvers s'appelle Goose et est en réalité un redoutable alien appelé un Flerken.", a: true, e: "VRAI : Il avale notamment le Tesseract et griffe l'œil gauche de Nick Fury." },
+            { u: "MARVEL // FILMS", s: "Dans le film Deadpool (2016), le personnage principal brise fréquemment le quatrième mur pour parler directement au public.", a: true, e: "VRAI : Il multiplie les références aux films X-Men et aux acteurs." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série Daredevil, le cabinet d'avocats fondé par Matt Murdock et Foggy Nelson s'appelle Nelson et Murdock.", a: true, e: "VRAI : Leur bureau est situé dans le quartier de Hell's Kitchen à New York." },
+            { u: "DC // FILMS", s: "Dans le film The Suicide Squad (2021) de James Gunn, Bloodsport utilise une armure high-tech dont les armes se forment sur son corps.", a: true, e: "VRAI : Ses gadgets nanotechnologiques s'assemblent pour former fusils, épées et canons." },
+            { u: "MCU // FILMS", s: "Dans le film Black Panther, le rival qui conteste le trône de T'Challa s'appelle Erik Killmonger.", a: true, e: "VRAI : De son nom wakandais N'Jadaka, il est le cousin de T'Challa." },
+            { u: "DC // FILMS", s: "Dans la trilogie The Dark Knight, la Batcave est installée sous les ruines du manoir familial Wayne.", a: true, e: "VRAI : Bruce Wayne réaménage la grotte souterraine dès Batman Begins." },
+            { u: "MCU // FILMS", s: "Dans le film Avengers: L'Ère d'Ultron, l'intelligence artificielle Ultron est conçue par Tony Stark et Bruce Banner.", a: true, e: "VRAI : Ils utilisent le code issu de la Pierre de l'Esprit contenue dans le sceptre de Loki." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série Moon Knight, Marc Spector partage son corps avec le dieu égyptien de la lune, Khonshu.", a: true, e: "VRAI : Khonshu lui confère son armure cérémonielle blanche et ses pouvoirs nocturnes." },
+            { u: "MCU // FILMS", s: "Dans le film Spider-Man: Far From Home, Quentin Beck (Mysterio) prétend être un héros venu d'une Terre parallèle.", a: true, e: "VRAI : C'est une mise en scène créée avec d'anciens employés de Stark Industries." },
+            { u: "DC // FILMS", s: "Dans le film Justice League, Superman est ressuscité grâce à l'énergie d'une Boîte Mère et au vaisseau kryptonien.", a: true, e: "VRAI : Flash utilise sa vitesse pour charger la Boîte Mère au contact de l'eau." },
+            { u: "DC // SÉRIES", s: "Dans la série Peacemaker, le compagnon animal du héros est un aigle chauve nommé Eagly.", a: true, e: "VRAI : Eagly est très affectueux envers Christopher Smith." },
+            { u: "MCU // FILMS", s: "Dans Les Gardiens de la Galaxie Vol. 2, le père biologique de Star-Lord se révèle être Ego la Planète Vivante.", a: true, e: "VRAI : Ego est un Céleste qui a façonné sa propre planète autour de son cerveau." },
+            { u: "DC // FILMS", s: "Dans Batman Begins, le mentor qui entraîne Bruce Wayne au sein de la Ligue des Ombres se fait appeler Henri Ducard.", a: true, e: "VRAI : Il révèle ensuite être le véritable Ra's al Ghul." },
+            { u: "MCU // FILMS", s: "Dans le MCU, l'organisation criminelle des Dix Anneaux est mentionnée dès le tout premier film Iron Man en 2008.", a: true, e: "VRAI : C'est la cellule terroriste qui enlève Tony Stark en Afghanistan." },
+            { u: "DC // FILMS", s: "Dans le film The Flash (2023), Barry Allen croise une version plus âgée de Batman incarnée par Michael Keaton.", a: true, e: "VRAI : Michael Keaton reprend son rôle culte des films de Tim Burton." },
+            { u: "MCU // FILMS", s: "Dans Shang-Chi et la Légende des Dix Anneaux, le père de Shang-Chi est le véritable Mandarin et manie dix anneaux mystiques.", a: true, e: "VRAI : Wenwu utilise ces anneaux depuis plus de mille ans." },
+            { u: "DC // FILMS", s: "Dans la trilogie The Dark Knight, le véhicule blindé de Batman est surnommé le Tumbler.", a: true, e: "VRAI : Il s'agit à l'origine d'un prototype militaire de pont mobile conçu par Wayne Enterprises." },
+            { u: "MARVEL // FILMS", s: "Dans les films X-Men et la série X-Men '97, le mutant maître du magnétisme s'appelle Magneto.", a: true, e: "VRAI : Erik Lehnsherr peut manipuler tous les métaux et champs magnétiques." },
+            { u: "MCU // FILMS", s: "Dans Spider-Man: No Way Home, Tobey Maguire et Andrew Garfield reprennent leurs rôles respectifs de Spider-Man.", a: true, e: "VRAI : Ils traversent le multivers suite au sort raté du Docteur Strange." },
+            { u: "DC // FILMS", s: "Dans le film Black Adam (2022), le personnage principal est libéré de sa prison millénaire dans le pays du Kahndaq.", a: true, e: "VRAI : Teth-Adam est réveillé par Adrianna Tomaz pour libérer le pays d'Intergang." },
+            { u: "MCU // FILMS", s: "Dans le film Les Éternels, les entités cosmiques géantes qui ont créé les Éternels s'appellent les Célestes.", a: true, e: "VRAI : Arishem le Juge est le Céleste qui supervise leur mission sur Terre." },
+            { u: "DC // FILMS", s: "Dans le film The Batman (2022), l'allié de Batman au sein de la police de Gotham est le lieutenant Jim Gordon.", a: true, e: "VRAI : Il est incarné par l'acteur Jeffrey Wright." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série Ms. Marvel, Kamala Khan active ses pouvoirs cosmiques grâce à un ancien bracelet familial.", a: true, e: "VRAI : Le bracelet appartenait à son arrière-grand-mère Aisha." },
+            { u: "MCU // FILMS", s: "Dans Avengers: Infinity War, la hache Stormbreaker de Thor est forgée sur l'étoile à neutrons de Nidavellir.", a: true, e: "VRAI : Eitri le roi des nains la forge avec l'aide de Thor, Rocket et Groot." },
+            { u: "DC // FILMS", s: "Dans le film Aquaman (2018), le trident sacré d'Atlan permet à son porteur de commander à toutes les créatures des océans.", a: true, e: "VRAI : Arthur Curry parvient à le retirer des mains de la statue du roi Atlan." },
+            { u: "MCU // FILMS", s: "Dans Avengers: Endgame, Pepper Potts revêt une armure bleue et argentée nommée Rescue pour combattre l'armée de Thanos.", a: true, e: "VRAI : Tony Stark avait conçu cette armure Mark XLIX spécialement pour elle." },
+            { u: "DC // FILMS", s: "Dans The Dark Knight Rises, le mercenaire masqué qui prend le contrôle de Gotham s'appelle Bane.", a: true, e: "VRAI : Son masque lui administre un gaz anesthésiant pour calmer une douleur permanente." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série She-Hulk: Avocate, l'héroïne Jennifer Walters est la cousine de Bruce Banner.", a: true, e: "VRAI : Elle est contaminée par le sang de Bruce lors d'un accident de voiture." },
+            { u: "MCU // FILMS", s: "Dans Captain America: Civil War, l'homme qui manipule les Avengers pour les monter les uns contre les autres est Helmut Zemo.", a: true, e: "VRAI : Il veut venger la mort de sa famille survenue lors de la bataille de Sokovie." },
+            { u: "DC // FILMS", s: "Dans Batman v Superman, la créature monstrueuse engendrée par Lex Luthor à partir du corps du Général Zod est Doomsday.", a: true, e: "VRAI : C'est ce monstre qui provoque le sacrifice de Superman à la fin du film." },
+
+            // --- 50 AFFIRMATIONS FAUSSES ---
+            { u: "MCU // FILMS", s: "Dans le film Avengers: Endgame, c'est Thor qui parvient à utiliser le Gant de l'Infini pour éliminer l'armée de Thanos.", a: false, e: "FAUX : C'est Tony Stark (Iron Man) qui récupère les Pierres d'Infinité et claque des doigts." },
+            { u: "DC // FILMS", s: "Dans le film The Dark Knight, le Joker interprété par Heath Ledger porte en permanence un masque en latex souple pendant tout le film.", a: false, e: "FAUX : Il arbore un maquillage blanc, rouge et noir appliqué directement sur son visage cicatrisé." },
+            { u: "DC // FILMS", s: "Dans le film Man of Steel, le père adoptif de Clark Kent survit à la tornade en se réfugiant sous un pont.", a: false, e: "FAUX : Jonathan Kent refuse que Clark utilise ses pouvoirs devant des témoins et meurt emporté par la tornade." },
+            { u: "DC // FILMS", s: "Dans la trilogie The Dark Knight de Christopher Nolan, Robin porte son costume rouge et vert dès le deuxième film.", a: false, e: "FAUX : John Blake révèle seulement à la toute fin du troisième film que son prénom de naissance est Robin." },
+            { u: "MCU // FILMS", s: "Dans le MCU, le personnage de Hulk est interprété par Mark Ruffalo dès le film L'Incroyable Hulk de 2008.", a: false, e: "FAUX : C'est l'acteur Edward Norton qui incarnait Bruce Banner dans le film de 2008." },
+            { u: "MARVEL // FILMS", s: "Dans le film Logan (2017), le professeur Charles Xavier est en parfaite santé et dirige toujours l'école des mutants.", a: false, e: "FAUX : Âgé et malade, il souffre de crises cérébrales incontrôlables et vit caché près de la frontière mexicaine." },
+            { u: "DC // FILMS", s: "Dans les films Justice League du DCEU, le quartier général de l'équipe est une immense station spatiale en orbite.", a: false, e: "FAUX : L'équipe se réunit dans un hangar de Bruce Wayne puis projette d'installer sa base dans l'ancien manoir Wayne." },
+            { u: "MCU // FILMS", s: "Dans le MCU, la planète Vormir est l'endroit où est cachée la Pierre du Temps.", a: false, e: "FAUX : Vormir abrite la Pierre de l'Âme, gardée par Crâne Rouge." },
+            { u: "DC // FILMS", s: "Dans le film Joker (2019) avec Joaquin Phoenix, l'histoire se déroule dans la ville de Metropolis.", a: false, e: "FAUX : Arthur Fleck vit à Gotham City dans les années 1980." },
+            { u: "MCU // FILMS", s: "Dans le MCU, le bouclier de Captain America est forgé en adamantium.", a: false, e: "FAUX : Il est fabriqué à partir du vibranium du Wakanda par Howard Stark." },
+            { u: "MARVEL // SÉRIES", s: "Dans le MCU, l'agent Phil Coulson meurt dans Avengers (2012) et n'apparaît plus jamais dans aucune série.", a: false, e: "FAUX : Il est ressuscité grâce au projet T.A.H.I.T.I. et dirige l'équipe dans la série Agents of S.H.I.E.L.D." },
+            { u: "DC // FILMS", s: "Dans le film Wonder Woman (2017), l'action se déroule en pleine Seconde Guerre mondiale.", a: false, e: "FAUX : Le film se déroule en 1918, à la fin de la Première Guerre mondiale." },
+            { u: "MCU // FILMS", s: "Dans le MCU, Natasha Romanoff (Black Widow) possède la même force surhumaine que Captain America grâce à un sérum.", a: false, e: "FAUX : Elle n'a aucun super-pouvoir et repose uniquement sur son entraînement intensif de la Chambre Rouge." },
+            { u: "DC // FILMS", s: "Dans The Dark Knight, le commissaire Jim Gordon est définitivement tué par le Joker lors des funérailles du maire.", a: false, e: "FAUX : Il simule sa mort pour protéger sa famille et arrête ensuite le Joker par surprise." },
+            { u: "MCU // FILMS", s: "Dans le MCU, Thanos est le fils adoptif d'Odin et le frère caché de Thor.", a: false, e: "FAUX : Thanos est le fils d'A'Lars (Mentor) et vient de la planète Titan." },
+            { u: "MCU // FILMS", s: "Dans la chronologie du MCU, l'histoire du film solo Black Widow se déroule après les événements d'Avengers: Endgame.", a: false, e: "FAUX : Le film se situe juste après Captain America: Civil War, alors que Natasha est en fuite." },
+            { u: "MCU // FILMS", s: "Dans Spider-Man: Far From Home, l'intégralité du film se déroule dans le quartier du Queens à New York.", a: false, e: "FAUX : Peter Parker part en voyage scolaire en Europe (Venise, Prague, Londres)." },
+            { u: "MCU // FILMS", s: "Dans le premier film Iron Man (2008), Tony Stark est capturé par des terroristes au cœur de la jungle amazonienne.", a: false, e: "FAUX : Son convoi militaire est attaqué dans les montagnes d'Afghanistan." },
+            { u: "DC // FILMS", s: "Dans le film Aquaman (2018), Arthur Curry est incapable de respirer hors de l'eau et doit porter un scaphandre sur Terre.", a: false, e: "FAUX : Étant moitié humain et moitié atlante, il respire parfaitement sur Terre comme sous l'eau." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série WandaVision, Vision est bien vivant dès le début grâce à la Pierre de l'Esprit qui n'a jamais été détruite.", a: false, e: "FAUX : Le Vision de Westview est une création magique générée par le chagrin de Wanda." },
+            { u: "DC // FILMS", s: "Dans le film Batman Begins, les parents de Bruce Wayne sont tués lors d'un accident d'avion privé.", a: false, e: "FAUX : Thomas et Martha Wayne sont abattus dans une ruelle de Gotham à la sortie de l'opéra." },
+            { u: "MCU // FILMS", s: "Dans Les Gardiens de la Galaxie Vol. 1, Groot se sacrifie à la fin du film et ne repousse jamais par la suite.", a: false, e: "FAUX : Rocket plante une de ses brindilles dans un pot, donnant naissance à Bébé Groot." },
+            { u: "DC // SÉRIES", s: "Dans la série Arrow, Oliver Queen utilise exclusivement des pistolets automatiques et refuse de toucher un arc.", a: false, e: "FAUX : L'arc et les flèches sont son arme emblématique tout au long de la série." },
+            { u: "MCU // FILMS", s: "Dans Doctor Strange (2016), Stephen Strange apprend la magie auprès d'un vieil homme barbu au sommet du mont Everest.", a: false, e: "FAUX : Il est formé à Kamar-Taj (au Népal) par l'Ancien, incarnée par Tilda Swinton." },
+            { u: "DC // FILMS", s: "Dans le film Man of Steel, Superman est vulnérable au bois et perd ses pouvoirs au contact des arbres.", a: false, e: "FAUX : Sa faiblesse principale est la Kryptonite ainsi que l'atmosphère de son vaisseau kryptonien." },
+            { u: "MCU // FILMS", s: "Dans le film Thor (2011), Loki est le frère jumeau biologique de Thor né sur Asgard.", a: false, e: "FAUX : Loki est en réalité un Géant des Glaces de Jotunheim recueilli bébé par Odin." },
+            { u: "DC // FILMS", s: "Dans le film Joker (2019), Arthur Fleck devient le maire élu de Gotham City à la fin du film.", a: false, e: "FAUX : Il est arrêté après avoir abattu Murray Franklin en direct à la télévision et interné à l'asile d'Arkham." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série Daredevil, Matt Murdock est un policier qui a perdu l'ouïe mais possède une vue laser.", a: false, e: "FAUX : Il est avocat le jour, est totalement aveugle, mais ses autres sens sont hyper-développés." },
+            { u: "MCU // FILMS", s: "Dans Spider-Man: Homecoming, Peter Parker affronte le Bouffon Vert incarné par Willem Dafoe.", a: false, e: "FAUX : Son ennemi principal dans Homecoming est le Vautour (Adrian Toomes), joué par Michael Keaton." },
+            { u: "DC // FILMS", s: "Dans le film Shazam! (2019), Billy Batson doit avoir plus de 30 ans pour activer les pouvoirs du sorcier.", a: false, e: "FAUX : C'est un adolescent de 14 ans qui se transforme en super-héros adulte en criant Shazam." },
+            { u: "MCU // FILMS", s: "Dans Avengers (2012), la bataille finale contre l'armée Chitauri se déroule dans les rues de Londres.", a: false, e: "FAUX : L'invasion extraterrestre via le portail du Tesseract a lieu à Manhattan, New York." },
+            { u: "DC // FILMS", s: "Dans le film The Suicide Squad (2021), le personnage de King Shark est un requin intelligent qui déteste manger des humains.", a: false, e: "FAUX : Nanaue passe son temps à vouloir dévorer tout ce qui bouge." },
+            { u: "MCU // FILMS", s: "Dans Black Panther: Wakanda Forever, c'est M'Baku qui hérite du costume de la Panthère Noire après avoir synthétisé l'herbe-cœur.", a: false, e: "FAUX : C'est Shuri qui parvient à recréer l'herbe-cœur et devient la nouvelle Black Panther." },
+            { u: "DC // SÉRIES", s: "Dans la série Peacemaker, le héros refuse catégoriquement de porter un casque métallique car il trouve cela ridicule.", a: false, e: "FAUX : Il ne quitte jamais son casque chromé emblématique doté de capacités spéciales." },
+            { u: "MCU // FILMS", s: "Dans Ant-Man (2015), Scott Lang est un milliardaire qui rachète l'entreprise de Hank Pym.", a: false, e: "FAUX : Scott Lang est un ancien cambrioleur tout juste sorti de prison recruté par Hank Pym." },
+            { u: "DC // FILMS", s: "Dans The Dark Knight Rises, Batman parvient à battre Bane dès leur tout premier combat dans les égouts sans aucune difficulté.", a: false, e: "FAUX : Bane domine totalement Batman et lui brise le dos avant de l'enfermer dans une prison souterraine." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série Loki, la TVA (Tribunal des Variations Anachroniques) a pour mission de détruire toutes les lignes temporelles existantes.", a: false, e: "FAUX : La TVA a pour mission de préserver l'Éternel Flux Temporel en élaguant uniquement les variants non conformes." },
+            { u: "MCU // FILMS", s: "Dans Captain Marvel (2019), Nick Fury perd son œil gauche lors d'un duel au sabre contre Ronan l'Accusateur.", a: false, e: "FAUX : Il se fait simplement griffer l'œil par Goose le chat Flerken." },
+            { u: "DC // FILMS", s: "Dans Wonder Woman 1984, Diana retrouve Steve Trevor grâce à un voyage dans le temps réalisé avec son avion invisible.", a: false, e: "FAUX : Steve revient à la vie grâce au vœu involontaire de Diana sur la Pierre de Rêve." },
+            { u: "MCU // FILMS", s: "Dans Thor: Love and Thunder, Gorr le Boucher des Dieux utilise le marteau Mjolnir pour traquer les divinités.", a: false, e: "FAUX : Il utilise la Nécro-épée (All-Black) qui le corrompt progressivement." },
+            { u: "DC // FILMS", s: "Dans Justice League, le personnage de Cyborg est un robot entièrement artificiel sans aucun organe humain.", a: false, e: "FAUX : Victor Stone était un athlète humain sauvé par son père grâce à la technologie d'une Boîte Mère." },
+            { u: "MARVEL // FILMS", s: "Dans Deadpool 2, le voyageur temporel Cable vient du passé médiéval pour éliminer Deadpool.", a: false, e: "FAUX : Cable vient du futur pour sauver sa famille en éliminant le jeune mutant Russell." },
+            { u: "MCU // FILMS", s: "Dans Les Gardiens de la Galaxie Vol. 3, Rocket Raccoon a été créé sur Terre par Tony Stark.", a: false, e: "FAUX : Il a été modifié génétiquement dans l'espace par le Maître de l'Évolution." },
+            { u: "DC // FILMS", s: "Dans The Batman (2022), Bruce Wayne possède déjà une Batmobile volante capable d'aller dans l'espace.", a: false, e: "FAUX : Sa Batmobile est une muscle car noire modifiée dotée d'un puissant moteur arrière." },
+            { u: "MARVEL // SÉRIES", s: "Dans la série Moon Knight, Steven Grant est un agent secret de la CIA qui ne souffre d'aucun trouble de la personnalité.", a: false, e: "FAUX : Steven est un vendeur de boutique de musée qui découvre partager son corps avec Marc Spector." },
+            { u: "MCU // FILMS", s: "Dans Avengers: Infinity War, Docteur Strange refuse de donner la Pierre du Temps à Thanos et meurt avec elle sur Titan.", a: false, e: "FAUX : Il finit par la céder volontairement à Thanos en échange de la vie de Tony Stark." },
+            { u: "DC // FILMS", s: "Dans Black Adam (2022), la Société de Justice d'Amérique (JSA) est composée uniquement de Batman et Superman.", a: false, e: "FAUX : L'équipe envoyée pour l'arrêter comprend Hawkman, Doctor Fate, Atom Smasher et Cyclone." },
+            { u: "MCU // FILMS", s: "Dans Captain America: Le Soldat de l'Hiver, Nick Fury trahit les Avengers et rejoint officiellement l'organisation Hydra.", a: false, e: "FAUX : Il simule sa mort après une embuscade d'Hydra pour démanteler le complot dans l'ombre." },
+            { u: "DC // SÉRIES", s: "Dans la série The Flash, l'équipe du héros opère depuis le sous-sol du commissariat de Gotham City.", a: false, e: "FAUX : L'équipe opère depuis le laboratoire S.T.A.R. Labs à Central City." },
+            { u: "MCU // FILMS", s: "Dans Spider-Man: No Way Home, le sort du Docteur Strange fonctionne du premier coup sans aucun incident.", a: false, e: "FAUX : Peter interrompt le sort à plusieurs reprises en modifiant les conditions, ce qui ouvre le multivers." }
+        ];
+
+        let activeStatements = [];
+        let currentTFIndex = 0;
+        let tfScore = 0;
+        let hasAnsweredCurrent = false;
+
+        // Fonction de tirage de 20 questions garantissant qu'il n'y ait jamais plus de 3 VRAI ou 3 FAUX d'affilée
+        function generateBalancedDeck(database, count = 20) {
+            let pool = [...database].sort(() => Math.random() - 0.5);
+            let result = [];
+
+            while (result.length < count && pool.length > 0) {
+                let len = result.length;
+                let forbiddenAnswer = null;
+
+                // Vérifier les 3 dernières réponses ajoutées
+                if (len >= 3) {
+                    const last1 = result[len - 1].a;
+                    const last2 = result[len - 2].a;
+                    const last3 = result[len - 3].a;
+                    if (last1 === last2 && last2 === last3) {
+                        forbiddenAnswer = last1; // Interdire une 4e identique
+                    }
+                }
+
+                // Chercher la première question valide dans le pool
+                let chosenIndex = pool.findIndex(item => item.a !== forbiddenAnswer);
+                if (chosenIndex === -1) {
+                    // Sécurité au cas où il ne resterait qu'un seul type dans le pool
+                    chosenIndex = 0;
+                }
+
+                result.push(pool[chosenIndex]);
+                pool.splice(chosenIndex, 1);
+            }
+
+            return result;
+        }
+
+        function startTFGame() {
+            playTone(740, 'sine', 0.15, 0.08);
+            document.getElementById('gameBriefingScreen').style.display = 'none';
+            document.getElementById('game7PlayArea').style.display = 'flex';
+
+            activeStatements = generateBalancedDeck(tfDatabase, 20);
+
+            currentTFIndex = 0;
+            tfScore = 0;
+            updateTFScoreUI();
+            loadStatement(0);
+        }
+
+        function resetTFGame() {
+            playTone(580, 'triangle', 0.15, 0.08);
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('game7PlayArea').style.display = 'none';
+            document.getElementById('gameBriefingScreen').style.display = 'flex';
+        }
+
+        function loadStatement(index) {
+            currentTFIndex = index;
+            hasAnsweredCurrent = false;
+            const item = activeStatements[index];
+
+            document.getElementById('tfRoundIndicator').textContent = `AFFIRMATION ${index + 1} / 20`;
+            document.getElementById('universeBadge').textContent = item.u;
+            document.getElementById('statementText').textContent = item.s;
+
+            const btnTrue = document.getElementById('btnTrue');
+            const btnFalse = document.getElementById('btnFalse');
+            btnTrue.disabled = false;
+            btnFalse.disabled = false;
+            btnTrue.className = 'tf-btn btn-true';
+            btnFalse.className = 'tf-btn btn-false';
+
+            document.getElementById('explanationBox').style.display = 'none';
+            document.getElementById('nextStatementBtn').style.display = 'none';
+        }
+
+        function submitTF(userChoice) {
+            if (hasAnsweredCurrent) return;
+            hasAnsweredCurrent = true;
+
+            const item = activeStatements[currentTFIndex];
+            const btnTrue = document.getElementById('btnTrue');
+            const btnFalse = document.getElementById('btnFalse');
+
+            btnTrue.disabled = true;
+            btnFalse.disabled = true;
+
+            if (item.a === true) {
+                btnTrue.classList.add('verdict-winner');
+            } else {
+                btnFalse.classList.add('verdict-winner');
+            }
+
+            const statusEl = document.getElementById('explanationStatus');
+            if (userChoice === item.a) {
+                tfScore++;
+                playTone(880, 'sine', 0.18, 0.08);
+                statusEl.textContent = "✅ BONNE RÉPONSE DU TCHAT !";
+                statusEl.style.color = "var(--green)";
+            } else {
+                playTone(300, 'triangle', 0.2, 0.08);
+                statusEl.textContent = "❌ MAUVAISE RÉPONSE !";
+                statusEl.style.color = "var(--red)";
+            }
+
+            document.getElementById('explanationDetail').textContent = item.e;
+            document.getElementById('explanationBox').style.display = 'block';
+            document.getElementById('nextStatementBtn').style.display = 'block';
+
+            updateTFScoreUI();
+        }
+
+        function nextStatement() {
+            playTone(600, 'sine', 0.1, 0.05);
+            if (currentTFIndex < activeStatements.length - 1) {
+                loadStatement(currentTFIndex + 1);
+            } else {
+                showTFFinalSummary();
+            }
+        }
+
+        function updateTFScoreUI() {
+            document.getElementById('tfScoreDisplay').textContent = tfScore;
+        }
+
+        function showTFFinalSummary() {
+            playTone(950, 'sine', 0.25, 0.1);
+            document.getElementById('game7PlayArea').style.display = 'none';
+
+            const modal = document.getElementById('globalModal');
+            const title = document.getElementById('globalResultTitle');
+            const scoreText = document.getElementById('globalScoreText');
+
+            scoreText.textContent = `Score final de la communauté : ${tfScore} / 20 bonnes réponses !`;
+
+            if (tfScore >= 17) {
+                title.textContent = "MAÎTRES DU MULTIVERS !";
+                title.style.color = "var(--green)";
+            } else if (tfScore >= 10) {
+                title.textContent = "SOLIDE CULTURE CINÉ & SÉRIES !";
+                title.style.color = "var(--cyan)";
+            } else {
+                title.textContent = "LE MULTIVERS VOUS A PIÉGÉS !";
+                title.style.color = "var(--gold)";
+            }
+
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

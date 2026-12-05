@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 04 - Le Tribunal des Héros</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #03070e;
+            --panel-bg: rgba(6, 18, 32, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 75, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #02050a 0%, #061224 50%, #02050a 100%);
+            z-index: -3;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(4, 12, 24, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--cyan-dim);
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+
+        /* Écran d'accueil / Règles du jeu */
+        #gameBriefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+            box-sizing: border-box;
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .briefing-badge {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #0088ff, #ffffff, #ff2222);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #0066cc, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.85);
+        }
+
+        /* Styles du Jeu 4 : Le Tribunal des Héros */
+        #game4PlayArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .tribunal-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 12px 22px;
+            border-radius: 8px;
+            border: 1px solid var(--cyan);
+            box-sizing: border-box;
+        }
+
+        .courtroom-card {
+            width: 100%;
+            background: rgba(12, 18, 35, 0.92);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 25px 30px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            margin-bottom: 25px;
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 750px) {
+            .courtroom-card { flex-direction: column; text-align: center; }
+        }
+
+        .accused-img {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.4);
+            flex-shrink: 0;
+            background-color: #000;
+        }
+
+        .accused-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .accused-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            color: #ffcc00;
+            letter-spacing: 1px;
+        }
+
+        .accused-charge {
+            font-size: 0.95rem;
+            color: #ff6b81;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .accused-reason {
+            font-size: 1.05rem;
+            color: #d8f3ff;
+            line-height: 1.4;
+        }
+
+        .tribunal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .vote-btn-guilty {
+            background: rgba(255, 42, 75, 0.2);
+            border: 2px solid #ff2a4b;
+            color: #ff6b81;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(255, 42, 75, 0.3);
+        }
+
+        .vote-btn-guilty:hover {
+            background: #ff2a4b;
+            color: #fff;
+            box-shadow: 0 0 25px #ff2a4b;
+            transform: translateY(-3px);
+        }
+
+        .vote-btn-innocent {
+            background: rgba(0, 240, 255, 0.15);
+            border: 2px solid var(--cyan);
+            color: var(--cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+
+        .vote-btn-innocent:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 25px var(--cyan);
+            transform: translateY(-3px);
+        }
+
+        /* Écran récapitulatif final du Tribunal */
+        #tribunalSummaryArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .summary-container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 800px) {
+            .summary-container { grid-template-columns: 1fr; }
+        }
+
+        .cell-box {
+            background: rgba(20, 5, 10, 0.85);
+            border: 2px solid #ff2a4b;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(255, 42, 75, 0.25);
+            box-sizing: border-box;
+        }
+
+        .cell-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #ff2a4b;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 42, 75, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .liberty-box {
+            background: rgba(5, 20, 15, 0.85);
+            border: 2px solid #00ff66;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.25);
+            box-sizing: border-box;
+        }
+
+        .liberty-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #00ff66;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 255, 102, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .summary-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0;
+            margin: 0;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .summary-item img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 1px solid #fff;
+        }
+
+        .summary-item span {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            color: #fff;
+        }
+
+        .next-round-btn {
+            background: var(--cyan);
+            color: #000;
+            border: none;
+            padding: 12px 28px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.25s;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+
+        .next-round-btn:hover { background: #fff; box-shadow: 0 0 20px #fff; transform: scale(1.05); }
+
+        /* Footer */
+        footer {
+            padding: 12px 28px;
+            border-top: 1px solid rgba(0, 240, 255, 0.18);
+            background: rgba(2, 8, 16, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: rgba(224, 247, 255, 0.55);
+            z-index: 10;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil HUB</a>
+            <button class="nav-btn reset-btn-top" onclick="resetTribunalGame()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Règles du jeu -->
+    <div id="gameBriefingScreen">
+        <div class="briefing-badge">MODULE 04 // BRIEFING TACTIQUE</div>
+        <h2 class="briefing-title">LE TRIBUNAL DES HÉROS</h2>
+        
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Déroulement du Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. Le Tribunal des Héros :</strong> Jugez 20 super-héros et anti-héros pour leurs actes ambigus dans les comics.</li>
+                <li><strong>2. Vote du Tchat :</strong> Décidez s'ils sont <strong>Coupables</strong> (Cellule) ou <strong>Innocents</strong> (Liberté).</li>
+            </ul>
+        </div>
+
+        <button class="start-match-btn" onclick="startTribunalGame()">
+            ▶ Lancer le Module
+        </button>
+    </div>
+
+    <!-- Zone principale du Jeu 4 : Le Tribunal des Héros -->
+    <div id="game4PlayArea">
+        <div class="tribunal-header">
+            <div style="font-family: 'Orbitron', sans-serif; color: #ffcc00; font-weight: bold;">
+                LE TRIBUNAL DU MULTIVERS // <span id="tribunalRoundNum">ACCUSÉ 1 / 20</span>
+            </div>
+        </div>
+
+        <div class="courtroom-card">
+            <img id="accusedImg" class="accused-img" src="" alt="Accusé">
+            <div class="accused-details">
+                <div class="accused-name" id="accusedName">NOM DU HÉROS</div>
+                <div class="accused-charge" id="accusedCharge">Chef d'inculpation...</div>
+                <div class="accused-reason" id="accusedReason">Raison morale et faits des comics...</div>
+            </div>
+        </div>
+
+        <div class="tribunal-actions" id="tribunalButtonsContainer">
+            <button class="vote-btn-guilty" onclick="voteTribunal('coupable')">⚖️ Coupable</button>
+            <button class="vote-btn-innocent" onclick="voteTribunal('innocent')">🕊️ Innocent</button>
+        </div>
+    </div>
+
+    <!-- Écran récapitulatif final du Tribunal -->
+    <div id="tribunalSummaryArea">
+        <h2 style="font-family: 'Orbitron', sans-serif; color: #ffcc00; margin-bottom: 20px; text-align: center;">VERDICT FINAL DU TRIBUNAL</h2>
+        <div class="summary-container">
+            <div class="cell-box">
+                <h3>🔴 Cellule des Emprisonnés</h3>
+                <ul class="summary-list" id="guiltyList"></ul>
+            </div>
+            <div class="liberty-box">
+                <h3>🟢 Case Liberté</h3>
+                <ul class="summary-list" id="innocentList"></ul>
+            </div>
+        </div>
+        <button class="next-round-btn" onclick="resetTribunalGame()">🔄 Recommencer le Tribunal</button>
+    </div>
+
+    <footer>
+        <div>STARK INDUSTRIES // WAYNE TECH MULTIVERSE INTERFACE</div>
+        <div class="creator-tag">SYSTEM ARCHITECT // <strong>Lexy.dev</strong></div>
+    </footer>
+
+    <script>
+        let sfxEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.12, vol = 0.06) {
+            if (!sfxEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const tribunalList = [
+            { name: "Iron Man", img: "https://static.wikia.nocookie.net/heroes-fr/images/3/33/4805401-4716538-the_avengers_ironman_by_stephencanlas-d4zpaxl.jpg/revision/latest?cb=20210308203517&path-prefix=fr", charge: "Privation de libertés individuelles", reason: "Durant Civil War, il a créé une prison interdimensionnelle (Zone N) sans procès pour incarcérer les super-humains." },
+            { name: "Captain America", img: "https://static.wikia.nocookie.net/heroes-fr/images/e/ef/Webstory-captain-america-cover03.jpg/revision/latest/scale-to-width-down/1200?cb=20210329212929&path-prefix=fr", charge: "Trahison et insubordination", reason: "Il a pris les armes contre son gouvernement lorsque les Accords de Sokovie ont menacé la liberté." },
+            { name: "Thor", img: "https://static.wikia.nocookie.net/marvelstudios/images/2/23/Thor.jpg/revision/latest?cb=20151215115828&path-prefix=fr", charge: "Ingérence et destructions massives", reason: "Il intervient sur Terre en s'affranchissant des lois internationales, rasant des villes sans tribunal terrien." },
+            { name: "Hulk", img: "https://static.wikia.nocookie.net/heroes-fr/images/4/4d/B4277bd24576ae07b655e0b99b25ba48f0a7823dr1-1340-1920v2_hq.jpg/revision/latest?cb=20210308204421&path-prefix=fr", charge: "Destructions et homicides involontaires", reason: "Ses déchaînements ont rasé des métropoles et il a envahi New York dans World War Hulk pour se venger." },
+            { name: "Wolverine", img: "https://www.marvel-cineverse.fr/medias/images/wolverine-d-w-imgprofil.jpg", charge: "Meurtres en série extrajudiciaires", reason: "Il applique la peine de mort immédiate et définitive sans aucun respect du processus judiciaire." },
+            { name: "Namor", img: "https://static01.nyt.com/images/2022/11/15/arts/11namor-explainer1/merlin_215955747_aecc6bfa-0523-40bf-83f8-969ca3026e87-articleLarge.jpg?quality=75&auto=avif&disable=upscale", charge: "Crimes contre l'humanité", reason: "Il a submergé des pans de la surface lors de vagues géantes, provoquant la noyade de milliers de civils." },
+            { name: "Le Punisher", img: "https://www.avcesar.com/source/actualites/00/00/97/66/main_jon-bernthal-le-punisher-sera-de-retour-dans-la-nouvelle-serie-daredevil_0308388.webp", charge: "Vigilantisme et assassinats de masse", reason: "Il s'arroge le rôle de juge et bourreau en éliminant sommairement les criminels." },
+            { name: "Doctor Strange", img: "https://www.marvel-cineverse.fr/medias/images/doctorstrange-dsmom-imgprofil-1.jpg", charge: "Manipulation temporelle et de la réalité", reason: "Il a jeté des sorts d'effacement de mémoire mondiale, bafouant le libre arbitre des citoyens." },
+            { name: "Spider-Man", img: "https://www.journaldugeek.com/app/uploads/2026/07/critique-spider-man-brand-new-day.jpg", charge: "Mise en danger d'autrui et dommages", reason: "Ses combats acrobatiques en ville provoquent régulièrement des chutes de débris sur les passants." },
+            { name: "Scarlet Witch", img: "https://static.wikia.nocookie.net/marvelstudios/images/8/8b/Scarlet_Witchn.webp/revision/latest?cb=20220608131607&path-prefix=fr", charge: "Séquestration de masse et altération", reason: "Elle a réécrit la réalité (House of M) et privé des millions de mutants de leurs pouvoirs d'un seul mot." },
+            { name: "Batman", img: "https://static.wikia.nocookie.net/heros/images/9/98/Batman_Ben_Affleck_Infobox.jpg/revision/latest?cb=20200816190057&path-prefix=fr", charge: "Détention illégale et espionnage de masse", reason: "Il espionne illégalement les citoyens via Brother Eye et incarcère des détenus sans procès formel." },
+            { name: "Superman", img: "https://static.posters.cz/image/750/51000.jpg", charge: "Ingérence géopolitique extraterrestre", reason: "Il impose sa propre vision morale en intervenant militairement sans qu'aucun gouvernement ne le contrôle." },
+            { name: "Wonder Woman", img: "https://actualitte.com/uploads/images/Wonder_Woman-2ba8f094-7016-49bf-b6b6-310bfe471479.jpg", charge: "Exécution extrajudiciaire en public", reason: "Elle a tranché la gorge de Maxwell Lord en public pour sauver le monde, franchissant la ligne rouge." },
+            { name: "The Flash", img: "https://static.wikia.nocookie.net/heroes-fr/images/a/a1/The-Flash-S5.png/revision/latest?cb=20200911085545&path-prefix=fr", charge: "Altération criminelle de la chronologie", reason: "En sauvant sa mère (Flashpoint), il a brisé l'espace-temps et provoqué une guerre mondiale apocalyptique." },
+            { name: "Green Lantern", img: "https://static.wikia.nocookie.net/heros/images/9/95/Hal_Jordan_2011_Infobox.jpg/revision/latest?cb=20200709125430&path-prefix=fr", charge: "Génocide cosmique et abus de pouvoir", reason: "Devenu fou (Parallax), il a massacré le Corps des Green Lanterns pour s'emparer de leur énergie." },
+            { name: "Aquaman", img: "https://static.wikia.nocookie.net/dccu/images/e/e1/Aquaman%26theLostKingdom_-_textless_German_Poster.jpg/revision/latest/scale-to-width-down/1200?cb=20231124005303", charge: "Blocus maritime et menaces de tsunamis", reason: "Il a menacé à plusieurs reprises de submerger les côtes de la surface pour régler des crises politiques." },
+            { name: "Green Arrow", img: "https://static.wikia.nocookie.net/villains-fr/images/3/3e/Oliver_Queen_Arrow_005.png/revision/latest?cb=20200827102048&path-prefix=fr", charge: "Attentats à la propriété et armes létales", reason: "Il utilise des flèches explosives dans des zones urbaines denses au mépris des dégâts matériels." },
+            { name: "Nightwing", img: "https://static.wikia.nocookie.net/titanstv/images/d/db/The_Call_is_Coming_from_Inside_the_House_promotional_still_7.png/revision/latest?cb=20211007121221", charge: "Coups et blessures volontaires", reason: "Il brise les os des petits malfrats dans les ruelles sans mandat d'arrêt ni autorisation de police." },
+            { name: "John Constantine", img: "https://static.wikia.nocookie.net/arrow-france/images/f/f7/5.LOT-The_Eggplant%2C_The_Witch_%26_The_Wardrobe-Constantine.jpg/revision/latest?cb=20190411192410&path-prefix=fr", charge: "Pactes démoniaques et sacrifices", reason: "Il manipule ses alliés et sacrifie des innocents pour s'en sortir ou par intérêt personnel." },
+            { name: "Black Adam", img: "https://static.wikia.nocookie.net/inconsistently-admirable/images/4/45/Black_Adam_-_Infobox_Image.jpg/revision/latest?cb=20250801022150", charge: "Crimes de guerre et dictature sanglante", reason: "Il élimine ses opposants politiques par la torture et rase des pays entiers pour se venger." }
+        ];
+
+        let currentTribunalIndex = 0;
+        let tribunalResults = { guilty: [], innocent: [] };
+
+        function startTribunalGame() {
+            document.getElementById('gameBriefingScreen').style.display = 'none';
+            document.getElementById('game4PlayArea').style.display = 'flex';
+            currentTribunalIndex = 0;
+            tribunalResults = { guilty: [], innocent: [] };
+            loadTribunalAccused(0);
+        }
+
+        function resetTribunalGame() {
+            document.getElementById('game4PlayArea').style.display = 'none';
+            document.getElementById('tribunalSummaryArea').style.display = 'none';
+            document.getElementById('gameBriefingScreen').style.display = 'flex';
+        }
+
+        function loadTribunalAccused(index) {
+            currentTribunalIndex = index;
+            const item = tribunalList[index];
+            document.getElementById('tribunalRoundNum').textContent = `ACCUSÉ ${index + 1} / 20`;
+            document.getElementById('accusedName').textContent = item.name;
+            document.getElementById('accusedImg').src = item.img;
+            document.getElementById('accusedCharge').textContent = `Chef d'inculpation : ${item.charge}`;
+            document.getElementById('accusedReason').textContent = item.reason;
+        }
+
+        function voteTribunal(verdict) {
+            playTone(verdict === 'coupable' ? 500 : 700, 'sine', 0.12, 0.08);
+            const item = tribunalList[currentTribunalIndex];
+            
+            if (verdict === 'coupable') {
+                tribunalResults.guilty.push(item);
+            } else {
+                tribunalResults.innocent.push(item);
+            }
+
+            if (currentTribunalIndex < tribunalList.length - 1) {
+                loadTribunalAccused(currentTribunalIndex + 1);
+            } else {
+                showTribunalSummary();
+            }
+        }
+
+        function showTribunalSummary() {
+            playTone(850, 'sine', 0.2, 0.1);
+            document.getElementById('game4PlayArea').style.display = 'none';
+            
+            const guiltyListEl = document.getElementById('guiltyList');
+            guiltyListEl.innerHTML = '';
+            tribunalResults.guilty.forEach(hero => {
+                guiltyListEl.innerHTML += `<li class="summary-item"><img src="${hero.img}"><span>${hero.name}</span></li>`;
+            });
+            if (tribunalResults.guilty.length === 0) {
+                guiltyListEl.innerHTML = `<li style="color: #aaa; text-align: center; padding: 10px;">Aucun emprisonné</li>`;
+            }
+
+            const innocentListEl = document.getElementById('innocentList');
+            innocentListEl.innerHTML = '';
+            tribunalResults.innocent.forEach(hero => {
+                innocentListEl.innerHTML += `<li class="summary-item"><img src="${hero.img}"><span>${hero.name}</span></li>`;
+            });
+            if (tribunalResults.innocent.length === 0) {
+                innocentListEl.innerHTML = `<li style="color: #aaa; text-align: center; padding: 10px;">Personne en liberté</li>`;
+            }
+
+            document.getElementById('tribunalSummaryArea').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

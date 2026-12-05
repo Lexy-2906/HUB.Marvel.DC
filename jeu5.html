@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 05 - Qui suis-je ?</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #03070e;
+            --panel-bg: rgba(6, 18, 32, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 75, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #02050a 0%, #061224 50%, #02050a 100%);
+            z-index: -3;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(4, 12, 24, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--cyan-dim);
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+
+        /* Écran d'accueil / Règles du jeu */
+        #gameBriefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .briefing-badge {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #0088ff, #ffffff, #ff2222);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #0066cc, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.85);
+        }
+
+        /* ================= ZONE DE JEU 5 : QUI SUIS-JE ? ================= */
+        #game5PlayArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .mystery-header {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 12px 22px;
+            border-radius: 8px;
+            border: 1px solid var(--cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .mystery-card {
+            width: 100%;
+            background: rgba(12, 18, 35, 0.92);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .portrait-frame {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.45);
+            overflow: hidden;
+            margin-bottom: 18px;
+            background-color: #03070e;
+        }
+
+        .mystery-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            opacity: 0;
+            transition: filter 0.5s ease, transform 0.5s ease, opacity 0.3s ease;
+        }
+
+        .mystery-img.loaded {
+            opacity: 1;
+        }
+
+        .blur-step-1 { filter: blur(28px) brightness(0.3) contrast(1.6); transform: scale(1.3); }
+        .blur-step-2 { filter: blur(14px) brightness(0.6) contrast(1.2); transform: scale(1.15); }
+        .blur-step-3 { filter: blur(6px) brightness(0.8); transform: scale(1.05); }
+        .blur-revealed { filter: blur(0px) brightness(1); transform: scale(1); }
+
+        .mystery-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .universe-pill {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            padding: 3px 10px;
+            border-radius: 4px;
+            margin-bottom: 18px;
+            letter-spacing: 1.5px;
+        }
+
+        .pill-hidden { background: rgba(0, 240, 255, 0.15); border: 1px solid var(--cyan); color: var(--cyan); }
+        .pill-dc { background: rgba(0, 136, 255, 0.25); border: 1px solid var(--blue-dc); color: #66b8ff; }
+        .pill-marvel { background: rgba(255, 42, 75, 0.25); border: 1px solid var(--red); color: #ff6b81; }
+
+        .clues-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .clue-item {
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-left: 4px solid var(--cyan);
+            padding: 12px 16px;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 1.05rem;
+            color: #e0f7ff;
+            animation: popIn 0.3s ease-out;
+        }
+
+        .clue-item strong {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--gold);
+            margin-right: 8px;
+        }
+
+        .controls-bar {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .action-btn {
+            padding: 14px 28px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.25s;
+            border: none;
+        }
+
+        .btn-next-clue {
+            background: rgba(0, 240, 255, 0.18);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+        }
+
+        .btn-next-clue:hover:not(:disabled) {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 18px var(--cyan);
+        }
+
+        .btn-next-clue:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-reveal {
+            background: linear-gradient(90deg, #ff8800, #ffcc00);
+            color: #000;
+            box-shadow: 0 0 18px rgba(255, 170, 0, 0.4);
+        }
+
+        .btn-reveal:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.8);
+        }
+
+        .btn-next-character {
+            background: rgba(0, 240, 255, 0.2);
+            border: 2px solid var(--cyan);
+            color: var(--cyan);
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .btn-next-character:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyan);
+        }
+
+        /* Modal global de fin */
+        #globalModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0d131f;
+            border: 3px solid var(--gold);
+            padding: 38px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.5);
+            animation: popIn 0.45s ease-out;
+        }
+
+        .modal-content h2 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-top: 0; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 13px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:hover { background: #ffe680; transform: scale(1.05); }
+
+        /* Footer */
+        footer {
+            padding: 12px 28px;
+            border-top: 1px solid rgba(0, 240, 255, 0.18);
+            background: rgba(2, 8, 16, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: rgba(224, 247, 255, 0.55);
+            z-index: 10;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil HUB</a>
+            <button class="nav-btn reset-btn-top" onclick="resetMysteryGame()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Règles du jeu -->
+    <div id="gameBriefingScreen">
+        <div class="briefing-badge">MODULE 05 // BRIEFING TACTIQUE</div>
+        <h2 class="briefing-title">QUI SUIS-JE ? // SCANNER HOLOGRAPHIQUE</h2>
+        
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Déroulement du Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. 20 Héros à démasquer :</strong> L'image du personnage apparaît lourdement brouillée.</li>
+                <li><strong>2. 3 Indices Progressifs :</strong> Dévoilez les indices un par un pour aider le tchat à deviner.</li>
+                <li><strong>3. Enchaînement Fluide :</strong> Révélez l'identité puis passez directement à la manche suivante.</li>
+            </ul>
+        </div>
+
+        <button class="start-match-btn" onclick="startMysteryGame()">
+            ▶ Lancer le Scanner
+        </button>
+    </div>
+
+    <!-- Zone principale du Jeu 5 -->
+    <div id="game5PlayArea">
+        <div class="mystery-header">
+            <div style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">
+                SCANNER // <span id="roundCounter">PERSONNAGE 1 / 20</span>
+            </div>
+        </div>
+
+        <div class="mystery-card">
+            <div class="portrait-frame">
+                <!-- Image initialement invisible (opacity: 0) pour éviter tout flash -->
+                <img id="mysteryImg" class="mystery-img blur-step-1" src="" alt="Cible Mystère" onload="this.classList.add('loaded')">
+            </div>
+
+            <div class="mystery-name" id="mysteryName">??? IDENTITÉ MASQUÉE ???</div>
+            <div class="universe-pill pill-hidden" id="universeBadge">UNIVERS : CLASSIFIÉ</div>
+
+            <div class="clues-container" id="cluesList"></div>
+
+            <!-- Contrôles avant révélation -->
+            <div class="controls-bar" id="preRevealControls">
+                <button class="action-btn btn-next-clue" id="nextClueBtn" onclick="revealNextClue()">
+                    🔍 Indice Suivant (2/3)
+                </button>
+                <button class="action-btn btn-reveal" onclick="revealIdentity()">
+                    👁️ Révéler l'identité
+                </button>
+            </div>
+
+            <!-- Contrôles après révélation -->
+            <div class="controls-bar" id="postRevealControls" style="display: none;">
+                <button class="action-btn btn-next-character" onclick="nextCharacter()">
+                    Manche Suivante ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pop-up Global de fin -->
+    <div id="globalModal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold); margin-bottom: 10px; font-family: 'Orbitron', sans-serif;">SCANNER TERMINÉ !</h3>
+            <h2 id="globalWinnerTitle" style="color: var(--cyan);">SESSION TERMINÉE</h2>
+            <p id="globalScoreText" style="font-size: 1.3rem; margin: 20px 0;">Tous les personnages ont été scannés avec succès.</p>
+            <button class="restart-btn" onclick="resetMysteryGame()">🔄 Recommencer la Session</button>
+        </div>
+    </div>
+
+    <footer>
+        <div>STARK INDUSTRIES // WAYNE TECH MULTIVERSE INTERFACE</div>
+        <div class="creator-tag">SYSTEM ARCHITECT // <strong>Lexy.dev</strong></div>
+    </footer>
+
+    <script>
+        let sfxEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.12, vol = 0.06) {
+            if (!sfxEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const charactersList = [
+            {
+                name: "Iron Man",
+                universe: "MARVEL",
+                img: "https://static.wikia.nocookie.net/heroes-fr/images/3/33/4805401-4716538-the_avengers_ironman_by_stephencanlas-d4zpaxl.jpg/revision/latest?cb=20210308203517&path-prefix=fr",
+                clues: [
+                    "Je n'ai aucun super-pouvoir biologique, mais mon esprit vaut des milliards.",
+                    "Un éclat d'obus près de mon cœur m'a poussé à bâtir ma toute première protection.",
+                    "Je suis le génie milliardaire qui pilote une armure rouge et or alimentée par un réacteur Arc."
+                ]
+            },
+            {
+                name: "Captain America",
+                universe: "MARVEL",
+                img: "https://static.wikia.nocookie.net/heroes-fr/images/e/ef/Webstory-captain-america-cover03.jpg/revision/latest/scale-to-width-down/1200?cb=20210329212929&path-prefix=fr",
+                clues: [
+                    "J'ai passé plusieurs décennies figé dans la glace avant de retrouver le monde moderne.",
+                    "Un sérum expérimental m'a transformé durant la Seconde Guerre mondiale.",
+                    "Je combats avec un bouclier indestructible en vibranium."
+                ]
+            },
+            {
+                name: "Thor",
+                universe: "MARVEL",
+                img: "https://static.wikia.nocookie.net/marvelstudios/images/2/23/Thor.jpg/revision/latest?cb=20151215115828&path-prefix=fr",
+                clues: [
+                    "Je ne suis pas originaire de la Terre, mais d'un des Neuf Royaumes.",
+                    "Mon père m'a banni sur Midgard pour m'apprendre l'humilité.",
+                    "Je suis le Dieu du Tonnerre et seul celui qui en est digne peut soulever mon marteau Mjolnir."
+                ]
+            },
+            {
+                name: "Hulk",
+                universe: "MARVEL",
+                img: "https://static.wikia.nocookie.net/heroes-fr/images/4/4d/B4277bd24576ae07b655e0b99b25ba48f0a7823dr1-1340-1920v2_hq.jpg/revision/latest?cb=20210308204421&path-prefix=fr",
+                clues: [
+                    "Je suis un scientifique brillant qui lutte en permanence contre ses propres émotions.",
+                    "Une exposition accidentelle aux rayons gamma a bouleversé mon ADN.",
+                    "Plus je suis en colère, plus je deviens grand, vert et fort."
+                ]
+            },
+            {
+                name: "Wolverine",
+                universe: "MARVEL",
+                img: "https://www.marvel-cineverse.fr/medias/images/wolverine-d-w-imgprofil.jpg",
+                clues: [
+                    "J'ai vécu plus d'un siècle grâce à mon facteur autoguérisseur.",
+                    "Mon squelette entier a été recouvert d'un métal indestructible lors d'une expérience secrète.",
+                    "Je suis un mutant griffu célèbre pour mon caractère solitaire et mon surnom Logan."
+                ]
+            },
+            {
+                name: "Namor",
+                universe: "MARVEL",
+                img: "https://static01.nyt.com/images/2022/11/15/arts/11namor-explainer1/merlin_215955747_aecc6bfa-0523-40bf-83f8-969ca3026e87-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
+                clues: [
+                    "Je suis l'un des tout premiers mutants de l'histoire des comics.",
+                    "Je possède de petites ailes aux chevilles qui me permettent de voler.",
+                    "Je suis le souverain fier et redouté du royaume sous-marin d'Atlantis / Talokan."
+                ]
+            },
+            {
+                name: "Le Punisher",
+                universe: "MARVEL",
+                img: "https://www.avcesar.com/source/actualites/00/00/97/66/main_jon-bernthal-le-punisher-sera-de-retour-dans-la-nouvelle-serie-daredevil_0308388.webp",
+                clues: [
+                    "Je suis un ancien militaire qui n'éprouve aucune pitié pour le crime organisé.",
+                    "Le meurtre de ma famille dans Central Park a déclenché ma croisade solitaire.",
+                    "Je porte un t-shirt noir orné d'un grand crâne blanc et s'appelle Frank Castle."
+                ]
+            },
+            {
+                name: "Doctor Strange",
+                universe: "MARVEL",
+                img: "https://www.marvel-cineverse.fr/medias/images/doctorstrange-dsmom-imgprofil-1.jpg",
+                clues: [
+                    "Un accident de voiture a brisé ma carrière de neurochirurgien.",
+                    "J'ai voyagé jusqu'à Kamar-Taj pour apprendre les arts mystiques.",
+                    "Je suis le Sorcier Suprême et veille sur le Sanctum Sanctorum."
+                ]
+            },
+            {
+                name: "Spider-Man",
+                universe: "MARVEL",
+                img: "https://www.journaldugeek.com/app/uploads/2026/07/critique-spider-man-brand-new-day.jpg",
+                clues: [
+                    "J'ai appris à mes dépens qu'un grand pouvoir implique de grandes responsabilités.",
+                    "Une morsure lors d'une visite scientifique m'a donné des réflexes surhumains.",
+                    "Je me balance entre les gratte-ciel de New York grâce à mes lance-toiles."
+                ]
+            },
+            {
+                name: "Scarlet Witch",
+                universe: "MARVEL",
+                img: "https://static.wikia.nocookie.net/marvelstudios/images/8/8b/Scarlet_Witchn.webp/revision/latest?cb=20220608131607&path-prefix=fr",
+                clues: [
+                    "J'ai perdu mon frère jumeau Pietro lors d'une bataille contre Ultron.",
+                    "Mes pouvoirs manipulent les probabilités et la Magie du Chaos.",
+                    "Je suis Wanda Maximoff, capable de réécrire la réalité entière."
+                ]
+            },
+            {
+                name: "Batman",
+                universe: "DC",
+                img: "https://static.wikia.nocookie.net/heros/images/9/98/Batman_Ben_Affleck_Infobox.jpg/revision/latest?cb=20200816190057&path-prefix=fr",
+                clues: [
+                    "Je suis considéré comme le plus grand détective du monde.",
+                    "Le drame de Crime Alley a forgé mon serment de combattre le crime la nuit.",
+                    "Je suis le Chevalier Noir de Gotham City."
+                ]
+            },
+            {
+                name: "Superman",
+                universe: "DC",
+                img: "https://static.posters.cz/image/750/51000.jpg",
+                clues: [
+                    "J'ai été envoyé sur Terre dans une capsule spatiale juste avant l'explosion de ma planète.",
+                    "Le soleil jaune de la Terre me confère une puissance quasi divine.",
+                    "Je travaille comme journaliste au Daily Planet sous le nom de Clark Kent."
+                ]
+            },
+            {
+                name: "Wonder Woman",
+                universe: "DC",
+                img: "https://actualitte.com/uploads/images/Wonder_Woman-2ba8f094-7016-49bf-b6b6-310bfe471479.jpg",
+                clues: [
+                    "J'ai grandi sur l'île cachée de Themyscira parmi les Amazones.",
+                    "Je possède des bracelets pare-balles et un lasso qui oblige à dire la vérité.",
+                    "Je suis la princesse guerrière Diana Prince."
+                ]
+            },
+            {
+                name: "The Flash",
+                universe: "DC",
+                img: "https://static.wikia.nocookie.net/heroes-fr/images/a/a1/The-Flash-S5.png/revision/latest?cb=20200911085545&path-prefix=fr",
+                clues: [
+                    "Je travaille dans la police scientifique de Central City.",
+                    "Un éclair combiné à des produits chimiques m'a connecté à la Force Véloce.",
+                    "Je suis l'homme le plus rapide du monde, capable de traverser le temps."
+                ]
+            },
+            {
+                name: "Green Lantern",
+                universe: "DC",
+                img: "https://static.wikia.nocookie.net/heros/images/9/95/Hal_Jordan_2011_Infobox.jpg/revision/latest?cb=20200709125430&path-prefix=fr",
+                clues: [
+                    "J'étais pilote d'essai avant d'être choisi par un extraterrestre mourant.",
+                    "Mon arme matérialise tout ce que j'imagine grâce à ma force de volonté.",
+                    "Je récite mon serment pour recharger mon anneau émeraude."
+                ]
+            },
+            {
+                name: "Aquaman",
+                universe: "DC",
+                img: "https://static.wikia.nocookie.net/dccu/images/e/e1/Aquaman%26theLostKingdom_-_textless_German_Poster.jpg/revision/latest/scale-to-width-down/1200?cb=20231124005303",
+                clues: [
+                    "Je suis né de l'union d'un gardien de phare et d'une reine des mers.",
+                    "Je peux communiquer par télépathie avec toutes les créatures marines.",
+                    "Je brandis le Trident de Poséidon en tant que roi d'Atlantis."
+                ]
+            },
+            {
+                name: "Green Arrow",
+                universe: "DC",
+                img: "https://static.wikia.nocookie.net/villains-fr/images/3/3e/Oliver_Queen_Arrow_005.png/revision/latest?cb=20200827102048&path-prefix=fr",
+                clues: [
+                    "Un naufrage m'a forcé à survivre pendant des années sur une île déserte.",
+                    "De retour à Star City, j'ai décidé de traquer les corrompus.",
+                    "Je suis Oliver Queen, l'archer à capuche verte."
+                ]
+            },
+            {
+                name: "Nightwing",
+                universe: "DC",
+                img: "https://static.wikia.nocookie.net/titanstv/images/d/db/The_Call_is_Coming_from_Inside_the_House_promotional_still_7.png/revision/latest?cb=20211007121221",
+                clues: [
+                    "J'étais autrefois trapéziste dans un cirque avec mes parents.",
+                    "J'ai été le tout premier coéquipier de Batman avant de voler de mes propres ailes.",
+                    "Je protège la ville de Blüdhaven avec mes bâtons d'escrime électriques."
+                ]
+            },
+            {
+                name: "John Constantine",
+                universe: "DC",
+                img: "https://static.wikia.nocookie.net/arrow-france/images/f/f7/5.LOT-The_Eggplant%2C_The_Witch_%26_The_Wardrobe-Constantine.jpg/revision/latest?cb=20190411192410&path-prefix=fr",
+                clues: [
+                    "Je porte presque toujours un trench-coat beige et une cravate desserrée.",
+                    "Je suis un détective de l'occulte cynique qui arnaque même les démons.",
+                    "Je suis le sorcier britannique le plus célèbre de la Justice League Dark."
+                ]
+            },
+            {
+                name: "Black Adam",
+                universe: "DC",
+                img: "https://static.wikia.nocookie.net/inconsistently-admirable/images/4/45/Black_Adam_-_Infobox_Image.jpg/revision/latest?cb=20250801022150",
+                clues: [
+                    "J'ai reçu mes pouvoirs dans l'Antiquité avant d'être emprisonné pendant des millénaires.",
+                    "Je règne sans partage sur la nation du Kahndaq.",
+                    "Je prononce le même mot magique que Shazam pour déchaîner la foudre noire."
+                ]
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentClueStep = 1;
+
+        function startMysteryGame() {
+            playTone(740, 'sine', 0.15, 0.08);
+            document.getElementById('gameBriefingScreen').style.display = 'none';
+            document.getElementById('game5PlayArea').style.display = 'flex';
+            currentIndex = 0;
+            loadCharacter(0);
+        }
+
+        function resetMysteryGame() {
+            playTone(580, 'triangle', 0.15, 0.08);
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('game5PlayArea').style.display = 'none';
+            document.getElementById('gameBriefingScreen').style.display = 'flex';
+        }
+
+        function loadCharacter(index) {
+            currentIndex = index;
+            currentClueStep = 1;
+            const char = charactersList[index];
+
+            document.getElementById('roundCounter').textContent = `PERSONNAGE ${index + 1} / ${charactersList.length}`;
+            
+            const imgEl = document.getElementById('mysteryImg');
+            // Retirer la classe loaded pour masquer instantanément l'image pendant le changement de source
+            imgEl.classList.remove('loaded');
+            imgEl.src = char.img;
+            imgEl.className = 'mystery-img blur-step-1';
+
+            document.getElementById('mysteryName').textContent = "??? IDENTITÉ MASQUÉE ???";
+            
+            const badge = document.getElementById('universeBadge');
+            badge.textContent = "UNIVERS : CLASSIFIÉ";
+            badge.className = "universe-pill pill-hidden";
+
+            const cluesList = document.getElementById('cluesList');
+            cluesList.innerHTML = `<div class="clue-item"><strong>INDICE 01 :</strong> ${char.clues[0]}</div>`;
+
+            const nextClueBtn = document.getElementById('nextClueBtn');
+            nextClueBtn.disabled = false;
+            nextClueBtn.textContent = "🔍 Indice Suivant (2/3)";
+
+            document.getElementById('preRevealControls').style.display = 'flex';
+            document.getElementById('postRevealControls').style.display = 'none';
+        }
+
+        function revealNextClue() {
+            const char = charactersList[currentIndex];
+            if (currentClueStep >= 3) return;
+
+            currentClueStep++;
+            playTone(450 + currentClueStep * 120, 'sine', 0.1, 0.06);
+
+            const cluesList = document.getElementById('cluesList');
+            cluesList.innerHTML += `<div class="clue-item"><strong>INDICE 0${currentClueStep} :</strong> ${char.clues[currentClueStep - 1]}</div>`;
+
+            const imgEl = document.getElementById('mysteryImg');
+            const nextClueBtn = document.getElementById('nextClueBtn');
+
+            if (currentClueStep === 2) {
+                imgEl.className = 'mystery-img loaded blur-step-2';
+                nextClueBtn.textContent = "🔍 Indice Suivant (3/3)";
+            } else if (currentClueStep === 3) {
+                imgEl.className = 'mystery-img loaded blur-step-3';
+                nextClueBtn.textContent = "✔️ Tous les indices affichés";
+                nextClueBtn.disabled = true;
+            }
+        }
+
+        function revealIdentity() {
+            playTone(880, 'sine', 0.22, 0.09);
+            const char = charactersList[currentIndex];
+
+            document.getElementById('mysteryImg').className = 'mystery-img loaded blur-revealed';
+            document.getElementById('mysteryName').textContent = char.name.toUpperCase();
+
+            const badge = document.getElementById('universeBadge');
+            badge.textContent = `UNIVERS : ${char.universe}`;
+            badge.className = `universe-pill ${char.universe === 'DC' ? 'pill-dc' : 'pill-marvel'}`;
+
+            const cluesList = document.getElementById('cluesList');
+            cluesList.innerHTML = '';
+            char.clues.forEach((clue, idx) => {
+                cluesList.innerHTML += `<div class="clue-item"><strong>INDICE 0${idx + 1} :</strong> ${clue}</div>`;
+            });
+
+            document.getElementById('preRevealControls').style.display = 'none';
+            document.getElementById('postRevealControls').style.display = 'flex';
+        }
+
+        function nextCharacter() {
+            playTone(980, 'sine', 0.15, 0.08);
+
+            if (currentIndex < charactersList.length - 1) {
+                loadCharacter(currentIndex + 1);
+            } else {
+                document.getElementById('globalModal').style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 01 - Arène DC vs Marvel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #03070e;
+            --panel-bg: rgba(6, 18, 32, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 75, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #02050a 0%, #061224 50%, #02050a 100%);
+            z-index: -3;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure (Hub & Réinitialiser + Signature) */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(4, 12, 24, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--cyan-dim);
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ffffff, var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+        }
+
+        .selector-container {
+            margin-bottom: 25px;
+            text-align: center;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        select {
+            padding: 12px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            background: rgba(6, 18, 32, 0.9);
+            color: #fff;
+            border: 1px solid var(--cyan);
+            border-radius: 6px;
+            outline: none;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        .arena {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+            max-width: 850px;
+            margin-bottom: 25px;
+            background: var(--panel-bg);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
+            backdrop-filter: blur(6px);
+            box-sizing: border-box;
+        }
+
+        .fighter {
+            text-align: center;
+            width: 40%;
+        }
+
+        /* 💡 CADRAGE PARFAIT DES IMAGES */
+        .fighter img {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            object-position: center top;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            margin-bottom: 10px;
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.4);
+            background-color: #000;
+        }
+
+        .fighter h2 {
+            margin: 5px 0;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+        }
+
+        .dc { color: var(--blue-dc); text-shadow: 0 0 10px rgba(0, 136, 255, 0.5); }
+        .marvel { color: var(--red); text-shadow: 0 0 10px rgba(255, 42, 75, 0.5); }
+
+        .vs {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(255, 170, 0, 0.6);
+        }
+
+        .categories {
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
+            backdrop-filter: blur(6px);
+            box-sizing: border-box;
+        }
+
+        .category-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+        }
+
+        .category-row:last-child { border-bottom: none; }
+
+        .cat-name {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            flex-grow: 1;
+            text-align: center;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 130px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-dc { background-color: rgba(0, 68, 170, 0.5); border: 1px solid var(--blue-dc); color: white; }
+        .btn-dc.active { background-color: var(--blue-dc); box-shadow: 0 0 15px var(--blue-dc); }
+
+        .btn-marvel { background-color: rgba(170, 0, 0, 0.5); border: 1px solid var(--red); color: white; }
+        .btn-marvel.active { background-color: var(--red); box-shadow: 0 0 15px var(--red); }
+
+        .scoreboard {
+            margin-top: 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.05rem;
+            letter-spacing: 1px;
+            text-align: center;
+            background: var(--panel-bg);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 1px solid var(--cyan);
+            width: 100%;
+            max-width: 850px;
+            box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Écran d'accueil / Règles du jeu */
+        #briefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+            box-sizing: border-box;
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-weight: 900;
+            background: linear-gradient(90deg, #0088ff, #ffffff, #ff2a4b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #0066cc, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.85);
+        }
+
+        /* Bannières de victoire de manche */
+        .winner-banner {
+            margin-top: 25px;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            animation: popIn 0.4s ease-out;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            backdrop-filter: blur(6px);
+        }
+
+        .winner-banner h3 {
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .winner-banner.dc-win { border-color: var(--blue-dc); background: rgba(0, 68, 170, 0.25); }
+        .winner-banner.marvel-win { border-color: var(--red); background: rgba(170, 0, 0, 0.25); }
+        .winner-banner.draw { border-color: var(--gold); background: rgba(100, 100, 0, 0.25); }
+
+        .next-round-btn {
+            background: var(--cyan);
+            color: #000;
+            border: none;
+            padding: 12px 28px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.25s;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+
+        .next-round-btn:hover { background: #fff; box-shadow: 0 0 20px #fff; transform: scale(1.05); }
+
+        /* Modal global de fin de tournoi */
+        #globalModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: #0d131f;
+            border: 3px solid var(--gold);
+            padding: 38px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.5);
+            animation: popIn 0.45s ease-out;
+        }
+
+        .modal-content h2 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-top: 0; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 13px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:hover { background: #ffe680; transform: scale(1.05); }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil Hub</a>
+            <button class="nav-btn reset-btn-top" onclick="resetToBriefing()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Règles du jeu -->
+    <div id="briefingScreen">
+        <div class="briefing-title">Arène DC vs Marvel</div>
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Déroulement du Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. 10 Duels Légendaires :</strong> Affrontements directs entre personnages DC et Marvel.</li>
+                <li><strong>2. Vote du Tchat :</strong> Notez les critères (Force, Stratégie, Armement, Style, Impact) selon les votes du tchat en direct.</li>
+                <li><strong>3. Manche Suivante :</strong> À la fin de chaque duel, un bouton vous permettra de passer au match suivant.</li>
+            </ul>
+        </div>
+        <button class="start-match-btn" onclick="startTournament()">▶ Lancer le tournoi</button>
+    </div>
+
+    <!-- Contenu principal du jeu -->
+    <div id="gamePlayArea" style="display: none; width: 100%; display: none; flex-direction: column; align-items: center;">
+        <h1>Arène DC vs Marvel</h1> 
+
+        <div class="selector-container"> 
+            <label for="matchSelect" style="display:block; margin-bottom: 8px; font-family:'Orbitron', sans-serif; font-size: 0.8rem; color:var(--cyan); letter-spacing:1px;">CHOISIR LE DUEL :</label> 
+            <select id="matchSelect" onchange="changeMatch()"> 
+                <!-- Injecté dynamiquement --> 
+            </select> 
+        </div> 
+
+        <div class="arena"> 
+            <div class="fighter"> 
+                <img id="imgDC" src="" alt="DC">
+                <h2 id="nameDC" class="dc">DC</h2> 
+            </div> 
+            <div class="vs">VS</div> 
+            <div class="fighter"> 
+                <img id="imgMarvel" src="" alt="Marvel">
+                <h2 id="nameMarvel" class="marvel">Marvel</h2> 
+            </div> 
+        </div> 
+
+        <div class="categories" id="categoriesContainer"> 
+            <!-- Généré dynamiquement --> 
+        </div> 
+
+        <!-- Vainqueur de la manche et bouton Manche Suivante -->
+        <div id="roundWinnerContainer"></div>
+
+        <div class="scoreboard" id="scoreBoard"> 
+            Score de la manche : DC <span id="scoreDC">0</span> - <span id="scoreMarvel">0</span> Marvel 
+        </div> 
+    </div>
+
+    <!-- Pop-up du Grand Vainqueur Global -->
+    <div id="globalModal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold); margin-bottom: 10px; font-family: 'Orbitron', sans-serif;">TOURNOI TERMINÉ !</h3>
+            <h2 id="globalWinnerTitle" style="font-family: 'Orbitron', sans-serif;">GRAND VAINQUEUR</h2>
+            <p id="globalScoreText" style="font-size: 1.2rem; margin: 20px 0;"></p>
+            <button class="restart-btn" onclick="resetToBriefing()">🔄 Recommencer le Tournoi</button>
+        </div>
+    </div>
+
+    <script> 
+        const matches = [ 
+            { 
+                id: 1, 
+                dc: "Batman", 
+                imgDC: "https://static.posters.cz/image/350/posters-muraux/the-batman-2022-i122573.jpg", 
+                marvel: "Iron Man", 
+                imgMarvel: "https://static.wikia.nocookie.net/heroes-fr/images/3/33/4805401-4716538-the_avengers_ironman_by_stephencanlas-d4zpaxl.jpg/revision/latest?cb=20210308203517&path-prefix=fr", 
+                desc: "Milliardaires stratèges" 
+            }, 
+            { 
+                id: 2, 
+                dc: "Superman", 
+                imgDC: "https://braindamaged.fr/wp-content/uploads/2020/12/suerman-lois-nouveau-costume.jpg", 
+                marvel: "Thor", 
+                imgMarvel: "https://static.wikia.nocookie.net/marvelstudios/images/2/23/Thor.jpg/revision/latest?cb=20151215115828&path-prefix=fr", 
+                desc: "Dieux surpuissants" 
+            }, 
+            { 
+                id: 3, 
+                dc: "Flash", 
+                imgDC: "https://occ-0-2218-2219.1.nflxso.net/dnm/api/v6/6AYY37jfdO6hpXcMjf9Yu5cnmO0/AAAABf6Ej8DIFkYpoWNyW6L5BClgKBxmCWWDuMUvAxWXcvL6yigGMx6unMqYxtJ2BunD3c0LYG6HRCJRR833OJBA93jiE8K3-cn9t1bl.jpg?r=e0c", 
+                marvel: "Quicksilver", 
+                imgMarvel: "https://static.wikia.nocookie.net/marvelstudios/images/8/8c/52f22553c399f466811a166f12dff164--quicksilver-avengers-marvel-avengers.jpg/revision/latest?cb=20170817115442&path-prefix=fr", 
+                desc: "Sprinteurs" 
+            }, 
+            { 
+                id: 4, 
+                dc: "Wonder Woman", 
+                imgDC: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpdW5__2P5T8Rt5QOTEuxvkTwqTSvuXHuq3Qj1yEQK0koZvJ1dW2KTCTFO&s=10", 
+                marvel: "Captain Marvel", 
+                imgMarvel: "https://media.vogue.fr/photos/5c7ed01e08858f0dc0e2d287/2:3/w_2560%2Cc_limit/capmarvel.jpg", 
+                desc: "Guerrières iconiques" 
+            }, 
+            { 
+                id: 5, 
+                dc: "Aquaman", 
+                imgDC: "https://i0.wp.com/www.heyuguys.com/images/2019/02/Aquaman-2.jpg?fit=1200%2C676&ssl=1", 
+                marvel: "Namor", 
+                imgMarvel: "https://static01.nyt.com/images/2022/11/11/arts/11namor-explainer1/merlin_215955747_aecc6bfa-0523-40bf-83f8-969ca3026e87-articleLarge.jpg?quality=75&auto=webp&disable=upscale", 
+                desc: "Souverains des océans" 
+            }, 
+            { 
+                id: 6, 
+                dc: "Green Lantern", 
+                imgDC: "https://image.tmdb.org/t/p/original/fj21HwUprqjjwTdkKC1XZurRSpV.jpg", 
+                marvel: "Nova", 
+                imgMarvel: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOwkhXYroWQxti9mRnp2QK4sEopx3N9syUjgP96URI3MedNcsbHnKR0YI&s=10", 
+                desc: "Gardiens de l'espace" 
+            }, 
+            { 
+                id: 7, 
+                dc: "Green Arrow", 
+                imgDC: "https://static.wikia.nocookie.net/marvel_dc/images/6/68/Oliver_Queen_Arrow_004.png/revision/latest?cb=20160324081407", 
+                marvel: "Hawkeye", 
+                imgMarvel: "https://static.wikia.nocookie.net/one-minute-meelee-fanon/images/d/d3/Hawkeye_renner.png/revision/latest?cb=20210630045308", 
+                desc: "Maîtres archers" 
+            }, 
+            { 
+                id: 8, 
+                dc: "Nightwing", 
+                imgDC: "https://static.wikia.nocookie.net/heroes-and-villain/images/a/a6/Profile_-_Nightwing.jpg/revision/latest?cb=20211126004648", 
+                marvel: "Daredevil", 
+                imgMarvel: "https://static.wikia.nocookie.net/heroes-and-villain/images/3/3b/Daredevil_Born_Again.png/revision/latest?cb=20250302015910", 
+                desc: "Acrobates de l'ombre" 
+            }, 
+            { 
+                id: 9, 
+                dc: "Joker", 
+                imgDC: "https://img1.wallspic.com/crops/4/2/7/2/5/152724/152724-joker-joaquin_phoenix-harley_quinn-batman-costume-1920x2685.jpg", 
+                marvel: "Bouffon Vert", 
+                imgMarvel: "https://www.tomsguide.fr/content/uploads/sites/2/2021/11/le-film-du-dimanche-soir-pourquoi-le-mechant-de-spider-man-1-est-il-plus-fort-que-celui-de-spider-man-2m462616.jpg", 
+                desc: "Psychopathes chaotiques" 
+            }, 
+            { 
+                id: 10, 
+                dc: "Darkseid", 
+                imgDC: "https://static.wikia.nocookie.net/dccu/images/3/36/Lord_Darkseid.jpg/revision/latest?cb=20210212181735", 
+                marvel: "Thanos", 
+                imgMarvel: "https://media.gqmagazine.fr/photos/5e183bb99e475600085b06e9/16:9/w_1280,c_limit/thanos-bebe-marvel.jpg", 
+                desc: "Tyrans cosmiques" 
+            } 
+        ]; 
+
+        const criteria = [ 
+            "Force brute", 
+            "Intelligence & Stratégie", 
+            "Armement & Pouvoirs", 
+            "Style & Design", 
+            "Impact culturel" 
+        ]; 
+
+        let currentMatchIndex = 0; 
+        let scores = {}; 
+
+        function init() { 
+            const select = document.getElementById('matchSelect'); 
+            select.innerHTML = '';
+            matches.forEach((m, index) => { 
+                let opt = document.createElement('option'); 
+                opt.value = index; 
+                opt.textContent = `Match ${m.id} : ${m.dc} vs ${m.marvel} (${m.desc})`; 
+                select.appendChild(opt); 
+            }); 
+
+            matches.forEach((m, index) => { 
+                scores[index] = { dc: 0, marvel: 0, selections: {} }; 
+            }); 
+
+            loadMatch(0); 
+        } 
+
+        function startTournament() {
+            document.getElementById('briefingScreen').style.display = 'none';
+            document.getElementById('gamePlayArea').style.display = 'flex';
+            init();
+        }
+
+        function resetToBriefing() {
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('gamePlayArea').style.display = 'none';
+            document.getElementById('briefingScreen').style.display = 'flex';
+        }
+
+        function loadMatch(index) { 
+            currentMatchIndex = index; 
+            const match = matches[index]; 
+            document.getElementById('matchSelect').value = index;
+
+            document.getElementById('nameDC').textContent = match.dc; 
+            document.getElementById('imgDC').src = match.imgDC;
+            document.getElementById('imgDC').alt = match.dc;
+
+            document.getElementById('nameMarvel').textContent = match.marvel; 
+            document.getElementById('imgMarvel').src = match.imgMarvel;
+            document.getElementById('imgMarvel').alt = match.marvel;
+
+            const container = document.getElementById('categoriesContainer'); 
+            container.innerHTML = ''; 
+
+            criteria.forEach((crit, cIndex) => { 
+                let row = document.createElement('div'); 
+                row.className = 'category-row'; 
+
+                let btnDC = document.createElement('button'); 
+                btnDC.className = 'btn btn-dc'; 
+                btnDC.textContent = match.dc; 
+                btnDC.onclick = () => vote(cIndex, 'dc'); 
+
+                let nameDiv = document.createElement('div'); 
+                nameDiv.className = 'cat-name'; 
+                nameDiv.textContent = crit; 
+
+                let btnMarvel = document.createElement('button'); 
+                btnMarvel.className = 'btn btn-marvel'; 
+                btnMarvel.textContent = match.marvel; 
+                btnMarvel.onclick = () => vote(cIndex, 'marvel'); 
+
+                if (scores[index].selections[cIndex] === 'dc') { 
+                    btnDC.classList.add('active'); 
+                } else if (scores[index].selections[cIndex] === 'marvel') { 
+                    btnMarvel.classList.add('active'); 
+                } 
+
+                row.appendChild(btnDC); 
+                row.appendChild(nameDiv); 
+                row.appendChild(btnMarvel); 
+                container.appendChild(row); 
+            }); 
+
+            updateScoreDisplay(); 
+        } 
+
+        function vote(cIndex, winner) { 
+            let matchScores = scores[currentMatchIndex]; 
+            let previousWinner = matchScores.selections[cIndex]; 
+
+            if (previousWinner === winner) { 
+                matchScores.selections[cIndex] = null; 
+                matchScores[winner]--; 
+            } else { 
+                if (previousWinner) { 
+                    matchScores[previousWinner]--; 
+                } 
+                matchScores.selections[cIndex] = winner; 
+                matchScores[winner]++; 
+            } 
+            loadMatch(currentMatchIndex); 
+        } 
+
+        function changeMatch() { 
+            const select = document.getElementById('matchSelect'); 
+            loadMatch(parseInt(select.value)); 
+        } 
+
+        function updateScoreDisplay() { 
+            let matchScores = scores[currentMatchIndex]; 
+            document.getElementById('scoreDC').textContent = matchScores.dc; 
+            document.getElementById('scoreMarvel').textContent = matchScores.marvel; 
+
+            const bannerContainer = document.getElementById('roundWinnerContainer');
+            bannerContainer.innerHTML = '';
+
+            let totalVotes = matchScores.dc + matchScores.marvel;
+            if (totalVotes === criteria.length) {
+                let banner = document.createElement('div');
+                banner.className = 'winner-banner';
+                
+                if (matchScores.dc > matchScores.marvel) {
+                    banner.classList.add('dc-win');
+                    banner.innerHTML = `<h3>Vainqueur de la manche : <span class="dc">${matches[currentMatchIndex].dc} (DC)</span></h3>`;
+                } else if (matchScores.marvel > matchScores.dc) {
+                    banner.classList.add('marvel-win');
+                    banner.innerHTML = `<h3>Vainqueur de la manche : <span class="marvel">${matches[currentMatchIndex].marvel} (Marvel)</span></h3>`;
+                } else {
+                    banner.classList.add('draw');
+                    banner.innerHTML = `<h3>Égalité pour cette manche !</h3>`;
+                }
+
+                let nextBtn = document.createElement('button');
+                nextBtn.className = 'next-round-btn';
+                
+                if (currentMatchIndex < matches.length - 1) {
+                    nextBtn.textContent = "Manche Suivante ➔";
+                    nextBtn.onclick = () => loadMatch(currentMatchIndex + 1);
+                } else {
+                    nextBtn.textContent = "Voir le Score Final 🏆";
+                    nextBtn.onclick = checkGlobalCompletion;
+                }
+
+                banner.appendChild(nextBtn);
+                bannerContainer.appendChild(banner);
+            }
+        } 
+
+        function checkGlobalCompletion() {
+            let totalDCWins = 0;
+            let totalMarvelWins = 0;
+
+            for (let i = 0; i < matches.length; i++) {
+                let mScore = scores[i];
+                if (mScore.dc > mScore.marvel) totalDCWins++;
+                else if (mScore.marvel > mScore.dc) totalMarvelWins++;
+            }
+
+            showGlobalWinner(totalDCWins, totalMarvelWins);
+        }
+
+        function showGlobalWinner(dcWins, marvelWins) {
+            const modal = document.getElementById('globalModal');
+            const title = document.getElementById('globalWinnerTitle');
+            const scoreText = document.getElementById('globalScoreText');
+
+            scoreText.textContent = `Score total des duels : DC (${dcWins}) - (${marvelWins}) Marvel`;
+
+            if (dcWins > marvelWins) {
+                title.textContent = "VICTOIRE DE L'UNIVERS DC !";
+                title.style.color = "#0088ff";
+            } else if (marvelWins > dcWins) {
+                title.textContent = "VICTOIRE DE L'UNIVERS MARVEL !";
+                title.style.color = "#ff2222";
+            } else {
+                title.textContent = "ÉGALITÉ PARFAITE ENTRE LES UNIVERS !";
+                title.style.color = "#ffcc00";
+            }
+
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
