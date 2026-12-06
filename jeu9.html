@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 09 - Devine le Perso (Pixel Art)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --green: #00ff66;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #02050b;
+            --panel-bg: rgba(5, 16, 30, 0.88);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE & HUD ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 40%, rgba(0, 140, 255, 0.16) 0%, transparent 65%),
+                radial-gradient(circle at 12% 18%, rgba(255, 42, 75, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(0, 240, 255, 0.1) 0%, transparent 45%),
+                linear-gradient(180deg, #010308 0%, #051122 50%, #010308 100%);
+            z-index: -4;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+            background-size: 42px 42px;
+            z-index: -3;
+            mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.16) 0px,
+                rgba(0, 0, 0, 0.16) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(3, 10, 20, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--cyan-dim);
+            border-left: 3px solid var(--cyan);
+            border-right: 3px solid var(--gold);
+            padding: 12px 20px;
+            border-radius: 6px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.7);
+        }
+
+        .creator-tag strong { color: var(--cyan); }
+
+        /* Écran d'accueil / Briefing */
+        #gameBriefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 1px solid var(--cyan);
+            border-radius: 10px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.2);
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(12px);
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+        }
+
+        .briefing-badge {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 4px 14px;
+            border-radius: 3px;
+            margin-bottom: 14px;
+            background: rgba(255, 170, 0, 0.08);
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #ffaa00, #ffffff, #00f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.55);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 42px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ffaa00, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.5);
+            transition: 0.25s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 35px rgba(255, 170, 0, 0.85);
+            background: #fff;
+        }
+
+        /* ================= ZONE DE JEU 9 : PIXEL ART ================= */
+        #game9PlayArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .pixel-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 12px 22px;
+            border-radius: 6px;
+            border: 1px solid var(--cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .pixel-card {
+            width: 100%;
+            background: var(--panel-bg);
+            border: 1px solid var(--cyan);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Cadre de l'image pixelisée */
+        .image-container {
+            width: 320px;
+            height: 320px;
+            border: 2px solid var(--cyan);
+            border-radius: 6px;
+            background: #010408;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .image-container::before, .image-container::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border-color: var(--gold);
+            border-style: solid;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .image-container::before { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+        .image-container::after { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+
+        .image-container canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Commandes de pixelisation (4 Niveaux) */
+        .pixel-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .ctrl-btn {
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid var(--cyan-dim);
+            color: var(--cyan);
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s;
+            text-transform: uppercase;
+        }
+
+        .ctrl-btn.active {
+            background: var(--cyan);
+            color: #000;
+            border-color: var(--cyan);
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .ctrl-btn:hover:not(.active) {
+            border-color: var(--cyan);
+            background: rgba(0, 240, 255, 0.18);
+        }
+
+        .reveal-btn {
+            background: linear-gradient(90deg, #ffaa00, #ff5500);
+            border: 1px solid var(--gold);
+            color: #000;
+            padding: 13px 32px;
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.4);
+            transition: 0.25s;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .reveal-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 30px rgba(255, 170, 0, 0.8);
+            background: #fff;
+        }
+
+        /* Affichage de la réponse */
+        .answer-display {
+            display: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--green);
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(0, 255, 102, 0.5);
+            animation: popIn 0.3s ease-out;
+            letter-spacing: 1.5px;
+        }
+
+        .next-btn {
+            display: none;
+            padding: 13px 34px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            border: none;
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .next-btn:hover {
+            background: #fff;
+            box-shadow: 0 0 25px #fff;
+            transform: scale(1.04);
+        }
+
+        /* Modal global de fin */
+        #globalModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: #0d131f;
+            border: 2px solid var(--gold);
+            padding: 38px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.5);
+            animation: popIn 0.45s ease-out;
+        }
+
+        .modal-content h2 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-top: 0; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 13px 26px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .restart-btn:hover { background: #ffe680; transform: scale(1.04); }
+
+        /* Footer */
+        footer {
+            padding: 14px 28px;
+            border-top: 1px solid rgba(0, 240, 255, 0.2);
+            background: rgba(2, 8, 16, 0.92);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: rgba(224, 247, 255, 0.6);
+            z-index: 10;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil HUB</a>
+            <button class="nav-btn reset-btn-top" onclick="resetPixelGame()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Briefing -->
+    <div id="gameBriefingScreen">
+        <div class="briefing-badge">MODULE 09 // BRIEFING TACTIQUE</div>
+        <h2 class="briefing-title">DEVINE LE PERSO // PIXEL ART</h2>
+        
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Commandes Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. Pixelisation Extrême (4 Niveaux) :</strong> Niveau 1 (Ultra abstrait / gros blocs) ➔ Niveau 2 (Difficile) ➔ Niveau 3 (Moyen) ➔ Niveau 4 (Clair).</li>
+                <li><strong>2. Animation Live :</strong> Réduisez progressivement les pixels pour aider le tchat si nécessaire.</li>
+                <li><strong>3. 15 Manches Aléatoires :</strong> Tirées parmi les 32 personnages officiels de l'univers Marvel.</li>
+            </ul>
+        </div>
+
+        <button class="start-match-btn" onclick="startPixelGame()">
+            ▶ Lancer Devine le Perso
+        </button>
+    </div>
+
+    <!-- Zone principale du Jeu 9 -->
+    <div id="game9PlayArea">
+        <div class="pixel-header">
+            <div style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">
+                MANCHE // <span id="pixelRoundIndicator">PERSO 1 / 15</span>
+            </div>
+            <div style="color: var(--cyan); font-weight: bold;">
+                SCORE : <span id="pixelScoreDisplay" style="color: #fff;">0</span> / 15
+            </div>
+        </div>
+
+        <div class="pixel-card">
+            <!-- Conteneur de l'image pixelisée par Canvas -->
+            <div class="image-container">
+                <canvas id="pixelCanvas" width="320" height="320"></canvas>
+            </div>
+
+            <!-- Commandes de pixelisation (4 Niveaux) -->
+            <div class="pixel-controls">
+                <button class="ctrl-btn active" id="btnNiv1" onclick="changePixelLevel(1)">1. Ultra (Abstrait)</button>
+                <button class="ctrl-btn" id="btnNiv2" onclick="changePixelLevel(2)">2. Difficile</button>
+                <button class="ctrl-btn" id="btnNiv3" onclick="changePixelLevel(3)">3. Moyen</button>
+                <button class="ctrl-btn" id="btnNiv4" onclick="changePixelLevel(4)">4. Clair</button>
+            </div>
+
+            <button class="reveal-btn" onclick="revealCharacter()">
+                👁️ Révéler le Personnage
+            </button>
+
+            <div class="answer-display" id="answerDisplay">
+                PERSONNAGE : <span id="characterNameText" style="color: #fff;">NOM</span>
+            </div>
+
+            <button class="next-btn" id="nextPersoBtn" onclick="nextPerso()">
+                Personnage Suivant ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- Pop-up Global de fin -->
+    <div id="globalModal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold); margin-bottom: 10px; font-family: 'Orbitron', sans-serif;">SESSION TERMINÉE !</h3>
+            <h2 id="globalResultTitle" style="color: var(--cyan);">BILAN DU TCHAT</h2>
+            <p id="globalScoreText" style="font-size: 1.3rem; margin: 20px 0;"></p>
+            <button class="restart-btn" onclick="resetPixelGame()">🔄 Nouvelle Session (15 persos)</button>
+        </div>
+    </div>
+
+    <footer>
+        <div>STARK INDUSTRIES // WAYNE TECH MULTIVERSE INTERFACE</div>
+        <div class="creator-tag">SYSTEM ARCHITECT // <strong>Lexy.dev</strong></div>
+    </footer>
+
+    <script>
+        let sfxEnabled = true;
+        let audioCtx = null;
+
+        function playTone(freq, type = 'sine', duration = 0.12, vol = 0.06) {
+            if (!sfxEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                // Ignore les erreurs audio si bloquées par le navigateur
+            }
+        }
+
+        // Base de données des 32 personnages de Marvel
+        const marvelCharacters = [
+            { name: "Iron Man", img: "https://static.wikia.nocookie.net/heroes-fr/images/3/33/4805401-4716538-the_avengers_ironman_by_stephencanlas-d4zpaxl.jpg/revision/latest?cb=20210308203517&path-prefix=fr" },
+            { name: "Captain America", img: "https://m.media-amazon.com/images/M/MV5BMTI5N2E3NjEtZjVjNy00YmM3LThkMmMtMzMzMzYxMDM2NmM1XkEyXkFqcGc@._V1_.jpg" },
+            { name: "Thor", img: "https://photos.tf1info.fr/images/700/700/thorchris-357abd-0@1x.jpeg" },
+            { name: "Hulk", img: "https://hips.hearstapps.com/hmg-prod/images/hulk-avengers-age-of-ultron-1550250955.jpeg?crop=0.628xw:1.00xh;0.0391xw,0&resize=640:*" },
+            { name: "Black Widow", img: "https://www.ecranlarge.com/content/uploads/2016/06/scarlett-johansson-black-widow-957717.jpg" },
+            { name: "Hawkeye", img: "https://mediaproxy.tvtropes.org/width/1200/https://static.tvtropes.org/pmwiki/pub/images/1f92373a_50d8_4800_8025_be7f2b840103.jpeg" },
+            { name: "Spider-Man", img: "https://i.guim.co.uk/img/media/c8c4b2ed026c591309333a277caa786227b3177b/0_0_2842_1705/master/2842.jpg?width=1200&height=1200&quality=85&auto=format&fit=crop&s=5bd1a34d7cd56d06690b40f23a2d3ff2" },
+            { name: "Doctor Strange", img: "https://www.marvel-cineverse.fr/medias/images/doctorstrange-dsmom-imgprofil-1.jpg" },
+            { name: "Scarlet Witch", img: "https://static.wikia.nocookie.net/marvelstudios/images/8/8b/Scarlet_Witchn.webp/revision/latest?cb=20220608131607&path-prefix=fr" },
+            { name: "Vision", img: "https://mediaproxy.tvtropes.org/width/1200/https://static.tvtropes.org/pmwiki/pub/images/c09857a7_bae2_4268_aabd_d3f50edb5fdf.jpeg" },
+            { name: "Black Panther", img: "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/b8/BlackPanther_MethodStudios_ITW_07.jpg/revision/latest?cb=20190309105557" },
+            { name: "Captain Marvel", img: "https://media.vogue.fr/photos/5c7ed01e08858f0dc0e2d287/2:3/w_2560%2Cc_limit/capmarvel.jpg" },
+            { name: "Ant-Man", img: "https://static.wikia.nocookie.net/characters-of-fiction/images/d/d9/Scott_Ant-Man.jpg/revision/latest?cb=20211106174944" },
+            { name: "La Guêpe", img: "https://static.wikia.nocookie.net/marvelstudios/images/3/3c/Textless_AMATW_Character_Posters_02.webp/revision/latest?cb=20220114113953&path-prefix=fr" },
+            { name: "Winter Soldier", img: "https://mediaproxy.tvtropes.org/width/1200/https://static.tvtropes.org/pmwiki/pub/images/cd37ff10_c975_4c28_9449_a2265daa7fbc.jpeg" },
+            { name: "Falcon", img: "https://static.wikia.nocookie.net/heroes-and-villain/images/6/62/Falcon_AIW_prof.png/revision/latest?cb=20190512002621" },
+            { name: "War Machine", img: "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/1d/War_Machine_Infobox.jpg/revision/latest/thumbnail/width/360/height/450?cb=20231025163822" },
+            { name: "Star-Lord", img: "https://bi.org/wp-content/uploads/2023/05/featured-bi-character-star-lord-1024x1024.webp" },
+            { name: "Gamora", img: "https://static.tvtropes.org/pmwiki/pub/images/gamora_poster.png" },
+            { name: "Drax", img: "https://img-4.linternaute.com/BfcjvEbSeuWGn6tMjH3wetqKFWI=/1200x/smart/f180ad57886144fb91895f788330dffe/ccmcms-linternaute/10676144.jpg" },
+            { name: "Rocket", img: "https://i.pinimg.com/564x/d7/0d/68/d70d68ec034c06968a12a9daa2a11d69.jpg" },
+            { name: "Groot", img: "https://static.wikia.nocookie.net/marvelmovies/images/4/4c/GOTG_Groot_Poster.jpg/revision/latest?cb=20160512212218" },
+            { name: "Nebula", img: "https://mediaproxy.tvtropes.org/width/1200/https://static.tvtropes.org/pmwiki/pub/images/fad56c3b_c612_42fc_970e_92719ea2adc1_0.jpeg" },
+            { name: "Loki", img: "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/b5/Loki_Infobox.png/revision/latest?cb=20250203204518" },
+            { name: "Thanos", img: "https://static.wikia.nocookie.net/adversary_0/images/1/15/Thanos_Infobox.jpg/revision/latest?cb=20200410125816&path-prefix=fr" },
+            { name: "Ultron", img: "https://static.wikia.nocookie.net/marvelstudios/images/a/a2/Infobox-1_Ultron.jpg/revision/latest/scale-to-width-down/1200?cb=20171206213312&path-prefix=fr" },
+            { name: "Hela", img: "https://static.wikia.nocookie.net/disney/images/7/74/Profile_-_Hela.jpg/revision/latest?cb=20210923173052" },
+            { name: "Killmonger", img: "https://media.newyorker.com/photos/5a885dd6bd8b0a0fdacd7808/1:1/w_1078,h_1078,c_limit/StFelix-Black-Panter.jpg" },
+            { name: "Shang-Chi", img: "https://sm.ign.com/t/ign_fr/cover/m/marvels-sh/marvels-shang-chi-and-the-legend-of-the-ten-rings_c43q.600.jpg" },
+            { name: "Moon Knight", img: "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/ea/Moon_Knight_Poster_Textless.png/revision/latest?cb=20231026000412" },
+            { name: "Deadpool", img: "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/a/ad/Deadpool_Infobox.png/revision/latest/thumbnail/width/360/height/450?cb=20240522015012" },
+            { name: "Wolverine", img: "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/7/7c/Wolverine_Infobox.png/revision/latest?cb=20240725184512" }
+        ];
+
+        let activePersos = [];
+        let currentIndex = 0;
+        let pixelScore = 0;
+        let isRevealed = false;
+        let currentPixelLevel = 1;
+        let currentLoadedImg = null;
+        let loadRequestId = 0;
+
+        function startPixelGame() {
+            playTone(820, 'sine', 0.15, 0.08);
+            document.getElementById('gameBriefingScreen').style.display = 'none';
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('game9PlayArea').style.display = 'flex';
+
+            let shuffled = [...marvelCharacters].sort(() => Math.random() - 0.5);
+            activePersos = shuffled.slice(0, 15);
+
+            currentIndex = 0;
+            pixelScore = 0;
+            updateScoreUI();
+            loadPerso(0);
+        }
+
+        function resetPixelGame() {
+            playTone(580, 'triangle', 0.15, 0.08);
+            loadRequestId++;
+            currentLoadedImg = null;
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('game9PlayArea').style.display = 'none';
+            document.getElementById('gameBriefingScreen').style.display = 'flex';
+        }
+
+        function loadPerso(index) {
+            currentIndex = index;
+            isRevealed = false;
+            currentLoadedImg = null;
+            const requestId = ++loadRequestId;
+            const item = activePersos[index];
+
+            document.getElementById('pixelRoundIndicator').textContent = `PERSO ${index + 1} / 15`;
+            document.getElementById('answerDisplay').style.display = 'none';
+            document.getElementById('characterNameText').textContent = item.name;
+            document.getElementById('nextPersoBtn').style.display = 'none';
+
+            const canvas = document.getElementById('pixelCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#010408';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            currentPixelLevel = 1;
+            document.querySelectorAll('.ctrl-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btnNiv1').classList.add('active');
+
+            const tempImg = new Image();
+            tempImg.referrerPolicy = "no-referrer";
+
+            tempImg.onload = () => {
+                if (requestId !== loadRequestId) return;
+                currentLoadedImg = tempImg;
+                drawPixelatedImage(currentPixelLevel);
+            };
+
+            tempImg.onerror = () => {
+                if (requestId !== loadRequestId) return;
+                ctx.fillStyle = '#051122';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ffaa00';
+                ctx.font = 'bold 14px Orbitron, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SIGNAL IMAGE INDISPONIBLE', canvas.width / 2, canvas.height / 2 - 10);
+                ctx.fillStyle = '#00f0ff';
+                ctx.font = '12px Rajdhani, sans-serif';
+                ctx.fillText('Cliquez sur Révéler ou Suivant', canvas.width / 2, canvas.height / 2 + 15);
+            };
+
+            tempImg.src = item.img;
+        }
+
+        // Moteur de pixelisation avec respect strict du ratio (Letterbox / Contain proportionnel)
+        function drawPixelatedImage(level) {
+            const canvas = document.getElementById('pixelCanvas');
+            const ctx = canvas.getContext('2d');
+
+            if (!currentLoadedImg || !currentLoadedImg.complete || currentLoadedImg.naturalWidth === 0) {
+                return;
+            }
+
+            ctx.imageSmoothingEnabled = false;
+
+            let factor = 18; // Niveau 1 : Ultra abstrait
+            if (level === 2) factor = 10; // Niveau 2 : Difficile
+            if (level === 3) factor = 5;  // Niveau 3 : Moyen
+            if (level === 4) factor = 1;  // Niveau 4 : Clair
+
+            const imgW = currentLoadedImg.naturalWidth;
+            const imgH = currentLoadedImg.naturalHeight;
+
+            // Calcul des dimensions proportionnelles pour garder l'image entière sans distorsion
+            const canvasSize = canvas.width;
+            let drawW, drawH, offsetX, offsetY;
+
+            if (imgW > imgH) {
+                drawW = canvasSize;
+                drawH = (imgH / imgW) * canvasSize;
+                offsetX = 0;
+                offsetY = (canvasSize - drawH) / 2;
+            } else {
+                drawH = canvasSize;
+                drawW = (imgW / imgH) * canvasSize;
+                offsetX = (canvasSize - drawW) / 2;
+                offsetY = 0;
+            }
+
+            // Étape 1 : Fond noir pour les bandes proportionnelles
+            ctx.fillStyle = '#010408';
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+            if (factor > 1) {
+                // Création d'un canvas temporaire de basse résolution pour la pixelisation exacte
+                const tempCanvas = document.createElement('canvas');
+                const tCtx = tempCanvas.getContext('2d');
+                tCtx.imageSmoothingEnabled = false;
+
+                const lowW = Math.max(1, Math.floor(canvasSize / factor));
+                const lowH = Math.max(1, Math.floor(canvasSize / factor));
+                tempCanvas.width = lowW;
+                tempCanvas.height = lowH;
+
+                tCtx.fillStyle = '#010408';
+                tCtx.fillRect(0, 0, lowW, lowH);
+
+                const scaleX = lowW / canvasSize;
+                const scaleY = lowH / canvasSize;
+                tCtx.drawImage(
+                    currentLoadedImg,
+                    offsetX * scaleX, offsetY * scaleY,
+                    drawW * scaleX, drawH * scaleY
+                );
+
+                // Étape 2 : Agrandissement des gros pixels sur le canvas principal
+                ctx.drawImage(tempCanvas, 0, 0, lowW, lowH, 0, 0, canvasSize, canvasSize);
+            } else {
+                // Niveau 4 : Affichage net de l'image en conservant ses proportions
+                ctx.drawImage(currentLoadedImg, offsetX, offsetY, drawW, drawH);
+            }
+        }
+
+        function changePixelLevel(level) {
+            playTone(650, 'sine', 0.08, 0.04);
+            currentPixelLevel = level;
+            
+            document.querySelectorAll('.ctrl-btn').forEach(btn => btn.classList.remove('active'));
+            if (level === 1) document.getElementById('btnNiv1').classList.add('active');
+            if (level === 2) document.getElementById('btnNiv2').classList.add('active');
+            if (level === 3) document.getElementById('btnNiv3').classList.add('active');
+            if (level === 4) document.getElementById('btnNiv4').classList.add('active');
+
+            drawPixelatedImage(level);
+        }
+
+        function revealCharacter() {
+            if (isRevealed) return;
+            isRevealed = true;
+            pixelScore++;
+            playTone(950, 'sine', 0.2, 0.1);
+
+            changePixelLevel(4);
+
+            document.getElementById('answerDisplay').style.display = 'block';
+            document.getElementById('nextPersoBtn').style.display = 'block';
+            updateScoreUI();
+        }
+
+        function nextPerso() {
+            playTone(700, 'sine', 0.1, 0.05);
+            if (currentIndex < activePersos.length - 1) {
+                loadPerso(currentIndex + 1);
+            } else {
+                showFinalSummary();
+            }
+        }
+
+        function updateScoreUI() {
+            document.getElementById('pixelScoreDisplay').textContent = pixelScore;
+        }
+
+        function showFinalSummary() {
+            playTone(980, 'sine', 0.25, 0.1);
+            document.getElementById('game9PlayArea').style.display = 'none';
+
+            const modal = document.getElementById('globalModal');
+            const title = document.getElementById('globalResultTitle');
+            const scoreText = document.getElementById('globalScoreText');
+
+            scoreText.textContent = `Score final : ${pixelScore} / 15 personnages devinés !`;
+
+            if (pixelScore >= 12) {
+                title.textContent = "EXPERTS DU MULTIVERS !";
+                title.style.color = "var(--green)";
+            } else if (pixelScore >= 7) {
+                title.textContent = "BONNE VISION TACTIQUE !";
+                title.style.color = "var(--cyan)";
+            } else {
+                title.textContent = "LES PIXELS ÉTAIENT TROP FLOUS !";
+                title.style.color = "var(--gold)";
+            }
+
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

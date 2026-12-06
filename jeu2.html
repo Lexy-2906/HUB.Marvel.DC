@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 02 - Conseil de Crise</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #03070e;
+            --panel-bg: rgba(6, 18, 32, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 75, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #02050a 0%, #061224 50%, #02050a 100%);
+            z-index: -3;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(4, 12, 24, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--cyan-dim);
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+
+        /* Écran d'accueil / Règles du jeu */
+        #briefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+            box-sizing: border-box;
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-weight: 900;
+            background: linear-gradient(90deg, #0088ff, #ffffff, #ff2a4b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #0066cc, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.85);
+        }
+
+        /* Styles du Jeu 2 : Conseil de Crise */
+        #gamePlayArea {
+            width: 100%;
+            max-width: 850px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .crisis-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--panel-bg);
+            padding: 15px 22px;
+            border-radius: 8px;
+            border: 1px solid var(--cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+            flex-wrap: wrap;
+            gap: 10px;
+            box-sizing: border-box;
+        }
+
+        .crisis-stats {
+            display: flex;
+            gap: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+        }
+
+        .stat-item { color: #a9d6e5; }
+        .stat-item span { color: var(--gold); font-weight: bold; }
+
+        .crisis-card {
+            width: 100%;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 10px;
+            padding: 25px 30px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            backdrop-filter: blur(6px);
+        }
+
+        .crisis-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            color: var(--gold);
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .crisis-desc {
+            font-size: 1.05rem;
+            color: #d8f3ff;
+            line-height: 1.5;
+        }
+
+        .choices-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .choices-container { grid-template-columns: 1fr; }
+        }
+
+        .choice-btn {
+            background: rgba(0, 240, 255, 0.1);
+            border: 2px solid var(--cyan);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            padding: 18px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: left;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+        }
+
+        .choice-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 22px var(--cyan);
+            transform: translateY(-2px);
+        }
+
+        .outcome-box {
+            display: none;
+            width: 100%;
+            background: rgba(10, 20, 35, 0.95);
+            border: 2px solid var(--gold);
+            border-radius: 10px;
+            padding: 20px 25px;
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.3);
+            box-sizing: border-box;
+            animation: popIn 0.3s ease-out;
+            margin-top: 10px;
+        }
+
+        .outcome-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--gold);
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .outcome-box p {
+            font-size: 1.05rem;
+            color: #e0f7ff;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .next-round-btn {
+            background: var(--cyan);
+            color: #000;
+            border: none;
+            padding: 12px 28px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.25s;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+
+        .next-round-btn:hover { background: #fff; box-shadow: 0 0 20px #fff; transform: scale(1.05); }
+
+        /* Modal global de fin */
+        #globalModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: #0d131f;
+            border: 3px solid var(--gold);
+            padding: 38px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.5);
+            animation: popIn 0.45s ease-out;
+        }
+
+        .modal-content h2 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-top: 0; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 13px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:hover { background: #ffe680; transform: scale(1.05); }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil Hub</a>
+            <button class="nav-btn reset-btn-top" onclick="resetToBriefing()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Règles du jeu -->
+    <div id="briefingScreen">
+        <div class="briefing-title">Conseil de Crise du Multivers</div>
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Déroulement du Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. 15 Crises Critiques :</strong> Des situations d'urgence menacent les univers Marvel et DC.</li>
+                <li><strong>2. Choix du Tchat :</strong> Votre communauté vote pour l'une des deux options proposées.</li>
+                <li><strong>3. Impact sur les Jauges :</strong> Chaque décision affecte la Ville, les Civils et la Stabilité du Multivers. Maintenez les jauges au-dessus de 0 !</li>
+            </ul>
+        </div>
+        <button class="start-match-btn" onclick="startCrisisGame()">▶ Lancer le Conseil</button>
+    </div>
+
+    <!-- Contenu principal du jeu -->
+    <div id="gamePlayArea">
+        <div class="crisis-header">
+            <div style="font-family: 'Orbitron', sans-serif; color: var(--gold); font-weight: bold; font-size: 0.9rem;">
+                CONSEIL DE CRISE // <span id="crisisRoundNum">MANCHE 1 / 15</span>
+            </div>
+            <div class="crisis-stats">
+                <div class="stat-item">🏙️ VILLE: <span id="statCity">100</span>%</div>
+                <div class="stat-item">🛡️ CIVILS: <span id="statCivilians">100</span>%</div>
+                <div class="stat-item">⚡ MULTIVERS: <span id="statStability">100</span>%</div>
+            </div>
+        </div>
+
+        <div class="crisis-card">
+            <div class="crisis-title" id="crisisTitle">TITRE DE LA CRISE</div>
+            <div class="crisis-desc" id="crisisDesc">Description détaillée...</div>
+        </div>
+
+        <div class="choices-container" id="choicesContainer">
+            <!-- Boutons de choix injectés dynamiquement -->
+        </div>
+
+        <div class="outcome-box" id="crisisOutcomeBox">
+            <h3 id="outcomeTitle">RAPPORT D'IMPACT</h3>
+            <p id="outcomeText">Conséquence...</p>
+            <button class="next-round-btn" onclick="nextCrisisRound()">Manche Suivante ➔</button>
+        </div>
+    </div>
+
+    <!-- Pop-up Global de fin -->
+    <div id="globalModal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold); margin-bottom: 10px; font-family: 'Orbitron', sans-serif;" id="modalHeaderTitle">SIMULATION TERMINÉE</h3>
+            <h2 id="globalWinnerTitle" style="font-family: 'Orbitron', sans-serif;">RÉSULTAT</h2>
+            <p id="globalScoreText" style="font-size: 1.2rem; margin: 20px 0;"></p>
+            <button class="restart-btn" onclick="resetToBriefing()">🔄 Recommencer le Conseil</button>
+        </div>
+    </div>
+
+    <script>
+        const crisisList = [
+            {
+                id: 1,
+                title: "Incursion dimensionnelle à Metropolis",
+                desc: "Une faille s'ouvre entre l'univers Marvel et Metropolis. Des armées Chitauri et des Paradémons affluent simultanément.",
+                opt1: "Envoyer Tony Stark déployer un bouclier technologique mondial.",
+                opt2: "Faire appel à la Ligue des Justiciers pour une frappe frontale.",
+                effect1: { city: -10, civilians: -5, stab: +15, text: "Le bouclier contient la brèche mais surcharge le réseau électrique de la ville." },
+                effect2: { city: -25, civilians: -15, stab: +5, text: "La force brute repousse l'ennemi mais détruit plusieurs quartiers." }
+            },
+            {
+                id: 2,
+                title: "Le Gant de l'Infini instable",
+                desc: "Un artefact cosmique menace d'effondrer la réalité quantique si aucune régulation n'est opérée.",
+                opt1: "Confier l'artefact au Dr Strange pour l'isoler dans la dimension Miroir.",
+                opt2: "Le stocker dans les laboratoires secrets de Wayne Enterprises.",
+                effect1: { city: 0, civilians: 0, stab: +10, text: "Le Docteur Strange stabilise la relique, mais subit une fatigue magique intense." },
+                effect2: { city: -15, civilians: -10, stab: -5, text: "Une fuite d'énergie ionique provoque une explosion dans les sous-sols de Gotham." }
+            },
+            {
+                id: 3,
+                title: "Soulèvement des Sentinelles à Central City",
+                desc: "Des robots anti-mutants reprogrammés ciblent les métahumains de la ville.",
+                opt1: "Désactiver les serveurs centraux via un virus informatique d'Iron Man.",
+                opt2: "Laisser Flash et les X-Men neutraliser les unités physiquement.",
+                effect1: { city: -5, civilians: -5, stab: +10, text: "Le piratage réussit à neutraliser 80% des machines sans victimes civiles." },
+                effect2: { city: -20, civilians: -25, stab: 0, text: "Les combats urbains causent d'importants dégâts matériels mais préservent l'ordre." }
+            },
+            {
+                id: 4,
+                title: "Brèche dans la Zone Fantôme",
+                desc: "Des criminels kryptoniens tentent de s'échapper en profitant d'une anomalie cosmique.",
+                opt1: "Utiliser un rayon de soleil rouge géant conçu par Stark.",
+                opt2: "Faire intervenir Thor et Superman pour sceller le portail à mains nues.",
+                effect1: { city: -10, civilians: -5, stab: +10, text: "Le rayon affaiblit les fugitifs, les forçant à battre en retraite." },
+                effect2: { city: -15, civilians: -5, stab: +15, text: "L'alliance des deux titans referme la faille définitivement." }
+            },
+            {
+                id: 5,
+                title: "Attaque de l'AIM sur S.T.A.R. Labs",
+                desc: "L'organisation terroriste tente de s'emparer de la technologie de déplacement temporel.",
+                opt1: "Organiser une contre-attaque furtive avec Batman et Black Widow.",
+                opt2: "Lancer une frappe aérienne massive avec les armures d'Iron Man.",
+                effect1: { city: -5, civilians: 0, stab: +10, text: "L'infiltration discrète récupère les données sans éveiller les soupçons." },
+                effect2: { city: -20, civilians: -15, stab: -5, text: "La frappe aérienne détruit le laboratoire mais élimine la menace." }
+            },
+            {
+                id: 6,
+                title: "Propagation du symbiote à Gotham",
+                desc: "Une cargaison extraterrestre contamine les rues du district financier.",
+                opt1: "Utiliser des fréquences sonores à haute intensité dans tout le réseau de métros.",
+                opt2: "Mettre la zone en quarantaine militaire stricte sous commandement de Nick Fury.",
+                effect1: { city: -10, civilians: -10, stab: +10, text: "Les ondes neutralisent le symbiote mais brisent de nombreuses vitres." },
+                effect2: { city: -15, civilians: -20, stab: +5, text: "La quarantaine isole le problème mais provoque la colère des citoyens." }
+            },
+            {
+                id: 7,
+                title: "Colère de Namor et Aquaman",
+                desc: "Les deux souverains des mers exigent réparation suite à des essais nucléaires de surface.",
+                opt1: "Négocier un traité de paix diplomatique par l'intermédiaire de Wonder Woman.",
+                opt2: "Déployer la flotte technologique de défense côtière de Stark.",
+                effect1: { city: 0, civilians: 0, stab: +20, text: "Le sommet diplomatique évite un conflit mondial sous-marin." },
+                effect2: { city: -25, civilians: -10, stab: -10, text: "La démonstration de force calme les océans mais crée de vives tensions." }
+            },
+            {
+                id: 8,
+                title: "Invasion de Paradémons à Wakanda",
+                desc: "Darkseid convoque ses troupes pour s'emparer du vibranium.",
+                opt1: "Former une coalition Avengers / Justice League sur place.",
+                opt2: "Activer le bouclier énergétique énergétique ancestral renforcé par Wayne Tech.",
+                effect1: { city: -15, civilians: -10, stab: +15, text: "La coalition repousse l'armée de Darkseid au prix d'âpres combats." },
+                effect2: { city: -5, civilians: 0, stab: +10, text: "Le bouclier combiné résiste aux assauts de l'élite de Darkseid." }
+            },
+            {
+                id: 9,
+                title: "Anomalie du Multivers sombre",
+                desc: "Des versions corrompues de nos héros traversent le multivers pour tout détruire.",
+                opt1: "Utiliser le dispositif de confinement quantique des Avengers.",
+                opt2: "Activer le satellite de surveillance orbital de Batman (Brother Eye).",
+                effect1: { city: -10, civilians: -5, stab: +15, text: "Le confinement renvoie les doppelgängers dans leur dimension d'origine." },
+                effect2: { city: -15, civilians: -10, stab: +10, text: "Le satellite identifie les failles mais subit un piratage partiel." }
+            },
+            {
+                id: 10,
+                title: "Surcharge du Réacteur Arc / Bat-Caverne",
+                desc: "Une panne critique menace d'anéantir l'alimentation électrique de la moitié des bases super-héroïques.",
+                opt1: "Rediriger l'énergie vers les boucliers civils en coupant les défenses des bases.",
+                opt2: "Maintenir les défenses des bases au détriment des réseaux de la ville.",
+                effect1: { city: -25, civilians: -20, stab: -5, text: "La ville plonge dans le noir, provoquant des émeutes temporaires." },
+                effect2: { city: -5, civilians: 0, stab: +10, text: "Les bases restent sécurisées mais les quartiers environnants subissent une coupure." }
+            },
+            {
+                id: 11,
+                title: "Attaque psychique de Thanos",
+                desc: "Le Titan fou utilise une fraction du pouvoir cosmique pour semer la terreur mentale.",
+                opt1: "Faire intervenir Martian Manhunter et le Professeur X pour créer un bouclier psychique global.",
+                opt2: "Déployer les casques anti-ondes de Stark à grande échelle.",
+                effect1: { city: 0, civilians: -5, stab: +20, text: "Les télépathes repoussent l'assaut mental avec succès." },
+                effect2: { city: -10, civilians: -10, stab: +10, text: "Les casques protègent la population mais provoquent des migraines géantes." }
+            },
+            {
+                id: 12,
+                title: "Sabotage des Laboratoires S.T.A.R.",
+                desc: "Un commando de super-vilains tente de voler les plans des armes dimensionnelles.",
+                opt1: "Intervenir directement avec l'équipe de choc de Superman.",
+                opt2: "Activer les pièges automatisés de sécurité de la Bat-Caverne à distance.",
+                effect1: { city: -15, civilians: -10, stab: +10, text: "Les vilains sont capturés mais le bâtiment est partiellement endommagé." },
+                effect2: { city: -5, civilians: 0, stab: +15, text: "Les défenses automatisées neutralisent la menace sans dégâts majeurs." }
+            },
+            {
+                id: 13,
+                title: "Crise des réfugiés dimensionnels",
+                desc: "Des millions de civils fuyant des univers détruits arrivent sur Terre.",
+                opt1: "Ouvrir des abris d'urgence financés par Stark Industries et Wayne Enterprises.",
+                opt2: "Mettre en place un contrôle frontalier strict géré par le S.H.I.E.L.D.",
+                effect1: { city: -10, civilians: +10, stab: +15, text: "L'accueil humanitaire stabilise l'opinion publique mondiale." },
+                effect2: { city: -5, civilians: -15, stab: 0, text: "Le contrôle strict préserve l'ordre mais suscite de vives critiques." }
+            },
+            {
+                id: 14,
+                title: "Ultime Ultimatum de Brainiac",
+                desc: "Brainiac menace de miniaturiser une métropole entière pour sa collection.",
+                opt1: "Lancer une attaque préventive conjointe avec les armures Hulkbuster.",
+                opt2: "Négocier en lui offrant des bases de données technologiques obsolètes.",
+                effect1: { city: -20, civilians: -10, stab: +15, text: "L'attaque détruit le vaisseau de Brainiac mais ravage les environs." },
+                effect2: { city: 0, civilians: 0, stab: +10, text: "La ruse fonctionne et Brainiac quitte l'orbite terrestre." }
+            },
+            {
+                id: 15,
+                title: "Effondrement Final du Multivers",
+                desc: "Les barrières entre tous les univers alternatifs s'apprêtent à exploser simultanément.",
+                opt1: "Activer le protocole de fusion totale Stark-Wayne pour sceller les réalités.",
+                opt2: "Sacrifier une ligne temporelle alternative pour sauver le monde principal.",
+                effect1: { city: -10, civilians: -10, stab: +25, text: "La fusion réussit à unifier les mondes en un seul multivers stable !" },
+                effect2: { city: -20, civilians: -20, stab: +15, text: "Le sacrifice évite l'anéantissement total de notre réalité." }
+            }
+        ];
+
+        let currentCrisisIndex = 0;
+        let crisisStats = { city: 100, civilians: 100, stability: 100 };
+
+        function startCrisisGame() {
+            document.getElementById('briefingScreen').style.display = 'none';
+            document.getElementById('gamePlayArea').style.display = 'flex';
+            currentCrisisIndex = 0;
+            crisisStats = { city: 100, civilians: 100, stability: 100 };
+            loadCrisis(0);
+        }
+
+        function resetToBriefing() {
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('gamePlayArea').style.display = 'none';
+            document.getElementById('briefingScreen').style.display = 'flex';
+        }
+
+        function loadCrisis(index) {
+            currentCrisisIndex = index;
+            const crisis = crisisList[index];
+
+            document.getElementById('crisisRoundNum').textContent = `MANCHE ${index + 1} / ${crisisList.length}`;
+            document.getElementById('crisisTitle').textContent = crisis.title;
+            document.getElementById('crisisDesc').textContent = crisis.desc;
+
+            updateStatsDisplay();
+
+            const container = document.getElementById('choicesContainer');
+            container.style.display = 'grid';
+            container.innerHTML = `
+                <button class="choice-btn" onclick="makeChoice(1)">🔴 Option A : ${crisis.opt1}</button>
+                <button class="choice-btn" onclick="makeChoice(2)">🔵 Option B : ${crisis.opt2}</button>
+            `;
+
+            document.getElementById('crisisOutcomeBox').style.display = 'none';
+        }
+
+        function makeChoice(optionNum) {
+            const crisis = crisisList[currentCrisisIndex];
+            const effect = optionNum === 1 ? crisis.effect1 : crisis.effect2;
+
+            crisisStats.city = Math.max(0, Math.min(100, crisisStats.city + effect.city));
+            crisisStats.civilians = Math.max(0, Math.min(100, crisisStats.civilians + effect.civilians));
+            crisisStats.stability = Math.max(0, Math.min(100, crisisStats.stability + effect.stab));
+
+            updateStatsDisplay();
+
+            document.getElementById('choicesContainer').style.display = 'none';
+            document.getElementById('outcomeTitle').textContent = `RAPPORT D'IMPACT : OPTION ${optionNum === 1 ? 'A' : 'B'} CHOISIE`;
+            document.getElementById('outcomeText').textContent = effect.text;
+            document.getElementById('crisisOutcomeBox').style.display = 'block';
+
+            if (crisisStats.city <= 0 || crisisStats.civilians <= 0 || crisisStats.stability <= 0) {
+                setTimeout(() => {
+                    showGlobalEnd("CRISE MAJEURE // ÉCHEC", "Une des jauges critiques est tombée à 0%. Le multivers s'est effondré sous votre commandement.", "DÉFAITE CRITIQUE");
+                }, 1500);
+            }
+        }
+
+        function nextCrisisRound() {
+            if (currentCrisisIndex < crisisList.length - 1) {
+                loadCrisis(currentCrisisIndex + 1);
+            } else {
+                showGlobalEnd("CONSEIL DE CRISE TERMINÉ", `Simulation réussie ! Jauges finales -> Ville: ${crisisStats.city}% | Civils: ${crisisStats.civilians}% | Stabilité: ${crisisStats.stability}%`, "MISSION SAUVÉE !");
+            }
+        }
+
+        function updateStatsDisplay() {
+            document.getElementById('statCity').textContent = crisisStats.city;
+            document.getElementById('statCivilians').textContent = crisisStats.civilians;
+            document.getElementById('statStability').textContent = crisisStats.stability;
+        }
+
+        function showGlobalEnd(headerTitle, scoreText, winnerTitle) {
+            const modal = document.getElementById('globalModal');
+            document.getElementById('modalHeaderTitle').textContent = headerTitle;
+            document.getElementById('globalWinnerTitle').textContent = winnerTitle;
+            document.getElementById('globalScoreText').textContent = scoreText;
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

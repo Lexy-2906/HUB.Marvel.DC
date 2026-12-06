@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 06 - Quiz Express Marvel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #03070e;
+            --panel-bg: rgba(6, 18, 32, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 75, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #02050a 0%, #061224 50%, #02050a 100%);
+            z-index: -3;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(4, 12, 24, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--cyan-dim);
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+
+        /* Écran d'accueil / Règles du jeu */
+        #gameBriefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .briefing-badge {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #ff2222, #ffffff, #0088ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ff2a4b, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(255, 42, 75, 0.5);
+            transition: 0.25s;
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(255, 42, 75, 0.85);
+        }
+
+        /* ================= ZONE DE JEU 6 : QUIZ MARVEL ================= */
+        #game6PlayArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .quiz-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 12px 22px;
+            border-radius: 8px;
+            border: 1px solid var(--cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .quiz-card {
+            width: 100%;
+            background: rgba(12, 18, 35, 0.92);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .question-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.35rem;
+            color: #fff;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+        }
+
+        .answers-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .answer-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(0, 240, 255, 0.4);
+            border-radius: 8px;
+            padding: 18px 20px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #e0f7ff;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .answer-btn:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 240, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .answer-btn.correct {
+            border-color: #00ff66;
+            background: rgba(0, 255, 102, 0.25);
+            color: #00ff66;
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.5);
+        }
+
+        .answer-btn.reveal-correct {
+            border-color: var(--gold);
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--gold);
+        }
+
+        .answer-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--gold);
+            letter-spacing: 1px;
+            background: rgba(255, 170, 0, 0.1);
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 170, 0, 0.3);
+        }
+
+        .action-controls {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .quiz-action-btn {
+            padding: 14px 30px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.25s;
+            border: none;
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+        .quiz-action-btn:hover {
+            background: #fff;
+            box-shadow: 0 0 25px #fff;
+            transform: scale(1.04);
+        }
+
+        /* Modal global de fin */
+        #globalModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0d131f;
+            border: 3px solid var(--gold);
+            padding: 38px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.5);
+            animation: popIn 0.45s ease-out;
+        }
+
+        .modal-content h2 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-top: 0; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 13px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:hover { background: #ffe680; transform: scale(1.05); }
+
+        /* Footer */
+        footer {
+            padding: 12px 28px;
+            border-top: 1px solid rgba(0, 240, 255, 0.18);
+            background: rgba(2, 8, 16, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: rgba(224, 247, 255, 0.55);
+            z-index: 10;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil HUB</a>
+            <button class="nav-btn reset-btn-top" onclick="resetQuizGame()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Règles du jeu -->
+    <div id="gameBriefingScreen">
+        <div class="briefing-badge">MODULE 06 // BRIEFING TACTIQUE</div>
+        <h2 class="briefing-title">QUIZ EXPRESS MARVEL</h2>
+        
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Déroulement du Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. 20 Questions Aléatoires :</strong> Tirées instantanément parmi une base de 100 questions officielles Marvel.</li>
+                <li><strong>2. 3 Choix Mélangés :</strong> L'ordre des réponses change aléatoirement à chaque manche pour piéger la routine.</li>
+                <li><strong>3. Score en direct :</strong> Testez la culture générale de la communauté en direct !</li>
+            </ul>
+        </div>
+
+        <button class="start-match-btn" onclick="startQuizGame()">
+            ▶ Lancer le Quiz
+        </button>
+    </div>
+
+    <!-- Zone principale du Jeu 6 -->
+    <div id="game6PlayArea">
+        <div class="quiz-header">
+            <div style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">
+                MANCHE // <span id="quizRoundIndicator">QUESTION 1 / 20</span>
+            </div>
+            <div style="color: var(--cyan); font-weight: bold;">
+                SCORE : <span id="quizScoreDisplay" style="color: #fff;">0</span> / 20
+            </div>
+        </div>
+
+        <div class="quiz-card">
+            <div class="question-text" id="questionText">Chargement de la question...</div>
+
+            <div class="answers-container">
+                <button class="answer-btn" id="ansBtn0" onclick="selectAnswer(0)">
+                    <span id="ansText0">Réponse A</span>
+                    <span class="answer-label">RÉPONSE 1</span>
+                </button>
+                <button class="answer-btn" id="ansBtn1" onclick="selectAnswer(1)">
+                    <span id="ansText1">Réponse B</span>
+                    <span class="answer-label">RÉPONSE 2</span>
+                </button>
+                <button class="answer-btn" id="ansBtn2" onclick="selectAnswer(2)">
+                    <span id="ansText2">Réponse C</span>
+                    <span class="answer-label">RÉPONSE 3</span>
+                </button>
+            </div>
+
+            <div class="action-controls">
+                <button class="quiz-action-btn" id="nextQuestionBtn" onclick="nextQuestion()" style="display: none;">
+                    Question Suivante ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pop-up Global de fin -->
+    <div id="globalModal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold); margin-bottom: 10px; font-family: 'Orbitron', sans-serif;">QUIZ TERMINÉ !</h3>
+            <h2 id="globalResultTitle" style="color: var(--cyan);">BILAN DU TCHAT</h2>
+            <p id="globalScoreText" style="font-size: 1.3rem; margin: 20px 0;"></p>
+            <button class="restart-btn" onclick="resetQuizGame()">🔄 Recommencer le Quiz</button>
+        </div>
+    </div>
+
+    <footer>
+        <div>STARK INDUSTRIES // WAYNE TECH MULTIVERSE INTERFACE</div>
+        <div class="creator-tag">SYSTEM ARCHITECT // <strong>Lexy.dev</strong></div>
+    </footer>
+
+    <script>
+        let sfxEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.12, vol = 0.06) {
+            if (!sfxEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // Base de données complète de 100 questions (sans parenthèses superflues)
+        const masterQuestionsDB = [
+            { q: "Quel est le vrai nom de Black Panther ?", options: ["T'Challa", "M'Baku", "N'Jadaka"], correct: 0 },
+            { q: "Quelle est la couleur de la Pierre de l'Esprit ?", options: ["Jaune", "Rouge", "Bleue"], correct: 0 },
+            { q: "Quel métal compose le bouclier de Captain America ?", options: ["Vibranium", "Adamantium", "Uru"], correct: 0 },
+            { q: "Dans quel film Thanos récupère-t-il la dernière Pierre d'Infinité sur Vision ?", options: ["Avengers: Infinity War", "Avengers: Endgame", "Captain America: Civil War"], correct: 0 },
+            { q: "Quel est le nom de la planète natale de Thanos ?", options: ["Titan", "Xandar", "Sakaar"], correct: 0 },
+            { q: "Quel acteur incarne Tony Stark / Iron Man dans le MCU ?", options: ["Robert Downey Jr.", "Chris Evans", "Mark Ruffalo"], correct: 0 },
+            { q: "Quel est le nom de l'intelligence artificielle principale de Tony Stark dans les derniers films ?", options: ["F.R.I.D.A.Y.", "EDITH", "JARVIS"], correct: 0 },
+            { q: "Comment s'appelle le marteau de Thor ?", options: ["Mjolnir", "Stormbreaker", "Gungnir"], correct: 0 },
+            { q: "Quel est le nom de la sœur cachée de Thor introduite dans Thor: Ragnarok ?", options: ["Hela", "Frigga", "Valkyrie"], correct: 0 },
+            { q: "Quel est le véritable nom de Spider-Man ?", options: ["Peter Parker", "Miles Morales", "Ben Reilly"], correct: 0 },
+            { q: "Quelle est la profession initiale de Stephen Strange avant son accident ?", options: ["Neurochirurgien", "Architecte", "Physicien nucléaire"], correct: 0 },
+            { q: "Quel est le nom de l'agence d'espionnage dirigée par Nick Fury ?", options: ["S.H.I.E.L.D.", "SWORD", "AIM"], correct: 0 },
+            { q: "Où se situe le royaume de Wakanda ?", options: ["En Afrique de l'Est", "En Amérique du Sud", "En Asie du Sud-Est"], correct: 0 },
+            { q: "Quel est le nom de la danse que Star-Lord utilise pour distraire Ronan dans Les Gardiens de la Galaxie ?", options: ["Un duel de danse", "Moonwalk", "Breakdance"], correct: 0 },
+            { q: "Quel animal de compagnie de Goose le Flerken est pris pour un chat ?", options: ["Un chat tigré", "Un furet", "Un raton laveur"], correct: 0 },
+            { q: "Quel est le nom du mutant téléporteur bleu dans les films X-Men ?", options: ["Diablotin", "Le Fléau", "Le Hibou"], correct: 0 },
+            { q: "Quel est le prénom complet de l'agent Coulson du SHIELD ?", options: ["Phil Coulson", "Paul Coulson", "Peter Coulson"], correct: 0 },
+            { q: "Quel est le nom du royaume glacé ennemi d'Asgard dans le premier film Thor ?", options: ["Jotunheim", "Muspelheim", "Svartalfheim"], correct: 0 },
+            { q: "Quel acteur joue le rôle de Deadpool ?", options: ["Ryan Reynolds", "Hugh Jackman", "Chris Pratt"], correct: 0 },
+            { q: "Quel est le nom de la station spatiale du Collectionneur ?", options: ["Knowhere", "Sakaar", "Xandar"], correct: 0 },
+            { q: "De quelle couleur est la Pierre du Temps ?", options: ["Verte", "Orange", "Violette"], correct: 0 },
+            { q: "Quel est le vrai nom de la Veuve Noire (Black Widow) ?", options: ["Natasha Romanoff", "Wanda Maximoff", "Yelena Belova"], correct: 0 },
+            { q: "Quel est le nom du chat extraterrestre de Carol Danvers ?", options: ["Goose", "Rocket", "Chewie"], correct: 0 },
+            { q: "Quel artefact magique le Docteur Strange porte-t-il autour du cou dans ses débuts ?", options: ["L'Œil d'Agamotto", "Le Livre de Cagliostro", "La Cape de lévitation"], correct: 0 },
+            { q: "Quel est le nom du métal magique forgé à Nidavellir pour les armes d'Asgard ?", options: ["Uru", "Adamantium", "Carbonadium"], correct: 0 },
+            { q: "Quel est le nom de la base secrète principale des Avengers dans l'État de New York ?", options: ["Le QG des Avengers au nord de New York", "La Tour Stark", "Le Triskelion"], correct: 0 },
+            { q: "Comment se nomme le frère adoptif et ennemi de Thor ?", options: ["Loki", "Heimdall", "Balder"], correct: 0 },
+            { q: "Quel est le nom de la ville de Sokovie soulevée par Ultron ?", options: ["Sokovie", "Attilan", "Knowhere"], correct: 0 },
+            { q: "Quel personnage prononce la phrase culte Je t'aime sur 3000 ?", options: ["Morgan Stark", "Pepper Potts", "Peter Parker"], correct: 0 },
+            { q: "Quel est le nom complet de l'héroïne connue sous le nom de Captain Marvel ?", options: ["Carol Danvers", "Monica Rambeau", "Kamala Khan"], correct: 0 },
+            { q: "Quel est le nom de la dimension sombre où règne Dormammu ?", options: ["La Dimension Noire", "Le Quantum Realm", "La Zone Négative"], correct: 0 },
+            { q: "Quel groupe de criminels inadaptés protège la galaxie ?", options: ["Les Gardiens de la Galaxie", "Les Ravageurs", "Les Défenseurs"], correct: 0 },
+            { q: "Quel est le nom de la première intelligence artificielle de Tony Stark dans les films ?", options: ["JARVIS", "F.R.I.D.A.Y.", "KAREN"], correct: 0 },
+            { q: "Quel objet mystérieux donne ses pouvoirs principaux à Wanda Maximoff ?", options: ["La Pierre de l'Esprit", "Le Tesseract", "L'Orbe"], correct: 0 },
+            { q: "Quel est le nom de la mère de Peter Quill (Star-Lord) ?", options: ["Meredith Quill", "Mary Parker", "Martha Kent"], correct: 0 },
+            { q: "Quel est le nom du père biologique céleste de Star-Lord ?", options: ["Ego la Planète Vivante", "Odin", "Thanos"], correct: 0 },
+            { q: "Quel personnage est connu pour sa phrase : Je peux faire ça toute la journée ?", options: ["Steve Rogers", "Bucky Barnes", "Sam Wilson"], correct: 0 },
+            { q: "Quel acteur interprète le personnage de Loki dans le MCU ?", options: ["Tom Hiddleston", "Chris Hemsworth", "Benedict Cumberbatch"], correct: 0 },
+            { q: "Quel est le nom de la source d'énergie cubique cachée dans le Tesseract ?", options: ["La Pierre de l'Espace", "La Pierre de l'Âme", "Le Gant de l'Infini"], correct: 0 },
+            { q: "Quel est le nom du créateur de la TVA dans la série Loki ?", options: ["Celui qui demeure", "Le Gardien", "L'Ancien"], correct: 0 },
+            { q: "Quel est le vrai nom de Falcon ?", options: ["Sam Wilson", "James Rhodes", "Joaquin Torres"], correct: 0 },
+            { q: "Quel est le nom de l'armure portée par l'ami de Tony Stark, James Rhodes ?", options: ["War Machine", "Iron Patriot", "Rescue"], correct: 0 },
+            { q: "Quel est le nom de la fille de Scott Lang (Ant-Man) ?", options: ["Cassie Lang", "Kate Bishop", "Hope van Dyne"], correct: 0 },
+            { q: "Quel insecte inspire le nom du super-héros Ant-Man ?", options: ["La fourmi", "La guêpe", "Le scarabée"], correct: 0 },
+            { q: "Quel est le nom de la Guêpe originale (la mère de Hope) ?", options: ["Janet van Dyne", "Peggy Carter", "Pepper Potts"], correct: 0 },
+            { q: "Quel scientifique a créé les Particules Pym permettant de rétrécir ?", options: ["Hank Pym", "Bruce Banner", "Reed Richards"], correct: 0 },
+            { q: "Quel est le nom du raton laveur cybernétique des Gardiens de la Galaxie ?", options: ["Rocket Raccoon", "Groot", "Cosmo"], correct: 0 },
+            { q: "Quel arbre extraterrestre géant ne sait dire que sa propre phrase ?", options: ["Groot", "Drax", "Korg"], correct: 0 },
+            { q: "Quel personnage musclé prend tout au premier degré et ne comprend pas l'ironie ?", options: ["Drax le Destructeur", "Thor", "Vision"], correct: 0 },
+            { q: "Quelle est la couleur de la peau de Gamora ?", options: ["Verte", "Bleue", "Rose"], correct: 0 },
+            { q: "Quel est le nom de la sœur adoptive de Gamora ?", options: ["Nebula", "Mantis", "Sif"], correct: 0 },
+            { q: "Quel est le pouvoir principal de Mantis ?", options: ["Ressentir et manipuler les émotions par le toucher", "Lire les pensées à distance", "Contrôler le feu"], correct: 0 },
+            { q: "Quel réalisateur a dirigé les trois films Les Gardiens de la Galaxie ?", options: ["James Gunn", "Taika Waititi", "Jon Favreau"], correct: 0 },
+            { q: "Quel est le nom du dieu des mensonges et de la malice ?", options: ["Loki", "Odin", "Heimdall"], correct: 0 },
+            { q: "Quel est le nom du pont arc-en-ciel menant à Asgard ?", options: ["Bifrost", "Valhalla", "Yggdrasil"], correct: 0 },
+            { q: "Quel est le nom de l'arbre monde dans la mythologie nordique de Marvel ?", options: ["Yggdrasil", "Asgard", "Nidavellir"], correct: 0 },
+            { q: "Où les forgerons nains fabriquent-ils Stormbreaker ?", options: ["Nidavellir", "Vormir", "Sakaar"], correct: 0 },
+            { q: "Sur quelle planète se trouve la Pierre de l'Âme dans Infinity War ?", options: ["Vormir", "Morag", "Xandar"], correct: 0 },
+            { q: "Quel personnage garde la Pierre de l'Âme sur Vormir ?", options: ["Crâne Rouge", "Ultron", "Thanos"], correct: 0 },
+            { q: "Quel est le nom du général ennemi de Captain America dans le premier film ?", options: ["Johann Schmidt", "Baron Zemo", "Arnim Zola"], correct: 0 },
+            { q: "Quel groupe terroriste dirigé par le Mandarin est affronté dans Iron Man 3 ?", options: ["Les Dix Anneaux", "Hydra", "AIM"], correct: 0 },
+            { q: "Quel est le nom de l'organisation nazie infiltrée dans le SHIELD ?", options: ["Hydra", "AIM", "Leviathan"], correct: 0 },
+            { q: "Quel est le nom de la station spatiale de Nick Fury axée sur les menaces cosmiques ?", options: ["S.W.O.R.D.", "S.H.I.E.L.D.", "Damage Control"], correct: 0 },
+            { q: "Quel acteur incarne le Soldat de l'Hiver (Bucky Barnes) ?", options: ["Sebastian Stan", "Anthony Mackie", "Tom Holland"], correct: 0 },
+            { q: "Quel est le nom de la ville cachée des sorciers dirigée par l'Ancien ?", options: ["Kamar-Taj", "K'un-Lun", "Ta Lo"], correct: 0 },
+            { q: "Quel est le nom de la dimension mystique aquatique dans Shang-Chi ?", options: ["Ta Lo", "K'un-Lun", "Madripoor"], correct: 0 },
+            { q: "Quel est le nom de l'île-refuge interlope remplie de criminels dans Falcon et le Soldat de l'Hiver ?", options: ["Madripoor", "Genosha", "Latvérie"], correct: 0 },
+            { q: "Quel est le nom du prince de Wakanda devenu le rival de T'Challa (Killmonger) ?", options: ["N'Jadaka", "W'Kabi", "M'Baku"], correct: 0 },
+            { q: "Quel est le nom de la sœur de T'Challa, génie de la technologie à Wakanda ?", options: ["Shuri", "Okoye", "Ramonda"], correct: 0 },
+            { q: "Quel est le nom de la générale des Dora Milaje au Wakanda ?", options: ["Okoye", "Nakia", "Ayo"], correct: 0 },
+            { q: "Quel est le nom de l'ex-petite amie de T'Challa et espionne wakandais ?", options: ["Nakia", "Shuri", "Ramonda"], correct: 0 },
+            { q: "Quel acteur incarnait le roi T'Challa dans le MCU ?", options: ["Chadwick Boseman", "Michael B. Jordan", "Daniel Kaluuya"], correct: 0 },
+            { q: "Quel est le nom de la variante féminine de Loki dans la série ?", options: ["Sylvie", "Hela", "Sif"], correct: 0 },
+            { q: "Quel est le nom des faux gardiens omniscients de la TVA dans Loki ?", options: ["Les Gardiens du Temps", "Mobius", "Hunter B-15"], correct: 0 },
+            { q: "Quel agent de la TVA se lie d'amitié avec Loki ?", options: ["Mobius M. Mobius", "Chasseur O.B.", "Ravonna Renslayer"], correct: 0 },
+            { q: "Quel acteur joue le rôle de Mobius dans la série Loki ?", options: ["Owen Wilson", "Ke Huy Quan", "Tom Hiddleston"], correct: 0 },
+            { q: "Quel est le nom du variant alligator de Loki dans la série ?", options: ["Alligator Loki", "Crocodile Krocodil", "Reptile Rex"], correct: 0 },
+            { q: "Quel est le nom de la première série Marvel diffusée sur Disney+ ?", options: ["WandaVision", "Falcon et le Soldat de l'Hiver", "Loki"], correct: 0 },
+            { q: "Dans quelle ville fictive se déroule l'intrigue de WandaVision ?", options: ["Westview", "Castle Rock", "Smallville"], correct: 0 },
+            { q: "Quel est le nom de la voisine de Wanda qui se révèle être Agatha Harkness ?", options: ["Agnes", "Dottie", "Sharon Carter"], correct: 0 },
+            { q: "Quelle célèbre chanson est associée à Agatha Harkness dans WandaVision ?", options: ["Agatha All Along", "The Wanda Song", "Chaos Magic Anthem"], correct: 0 },
+            { q: "Quel est le nom du robot blanc recréé par le SWORD à partir de Vision ?", options: ["Vision Blanc", "Ultron", "JARVIS"], correct: 0 },
+            { q: "Quel est le nom de la jeune archère protégée par Clint Barton dans Hawkeye ?", options: ["Kate Bishop", "Yelena Belova", "Cassie Lang"], correct: 0 },
+            { q: "Quel est le nom du chien adopté par Kate Bishop dans Hawkeye ?", options: ["Lucky le chien à pizza", "Bolt", "Sparky"], correct: 0 },
+            { q: "Quel est le nom du chien robot de la famille de Wanda dans WandaVision ?", options: ["Sparky", "Spot", "Rex"], correct: 0 },
+            { q: "Quel est le nom du phénomène de collision entre univers dans Doctor Strange 2 ?", options: ["Incursion", "Le Microverse", "Le Vide"], correct: 0 },
+            { q: "Quel groupe de super-héros alternatifs apparaît dans Doctor Strange 2 ?", options: ["Les Illuminati", "Les Défenders", "Les Quatre Fantastiques"], correct: 0 },
+            { q: "Quel membre des Illuminati se fait éliminer par Wanda avec ses propres pouvoirs mentaux ?", options: ["Professeur Charles Xavier", "Captain Marvel", "Maria Rambeau"], correct: 0 },
+            { q: "Quel est le nom du réalisateur de Doctor Strange in the Multiverse of Madness ?", options: ["Sam Raimi", "Scott Derrickson", "Joss Whedon"], correct: 0 },
+            { q: "Quel réalisateur a créé la trilogie originale de Spider-Man avec Tobey Maguire ?", options: ["Sam Raimi", "Jon Watts", "Marc Webb"], correct: 0 },
+            { q: "Quel acteur incarnait le Spider-Man de la duologie The Amazing Spider-Man ?", options: ["Andrew Garfield", "Tobey Maguire", "Tom Holland"], correct: 0 },
+            { q: "Dans quel film les trois acteurs de Spider-Man se réunissent-ils ?", options: ["Spider-Man: No Way Home", "Spider-Man: Far From Home", "Avengers: Endgame"], correct: 0 },
+            { q: "Quel est le nom du super-vilain incarné par Willem Dafoe dans Spider-Man ?", options: ["Le Bouffon Vert", "Le Docteur Octopus", "Electro"], correct: 0 },
+            { q: "Quel acteur incarne le Dr Octopus dans Spider-Man 2 et No Way Home ?", options: ["Alfred Molina", "Willem Dafoe", "Jamie Foxx"], correct: 0 },
+            { q: "Quel est le nom du méchant électriquement bleu incarné par Jamie Foxx ?", options: ["Electro", "Le Vautour", "Mysterio"], correct: 0 },
+            { q: "Quel est le nom du duo de réalisateurs de la trilogie Captain America (Winter Soldier et Civil War) ?", options: ["Les Frères Russo", "Jon Favreau", "James Gunn"], correct: 0 },
+            { q: "Quel acteur joue le rôle du Baron Zemo dans le MCU ?", options: ["Daniel Brühl", "Mads Mikkelsen", "Stellan Skarsgård"], correct: 0 },
+            { q: "Quel est le nom du faux acteur engagé pour jouer le Mandarin dans Iron Man 3 ?", options: ["Trevor Slattery", "Justin Hammer", "Aldrich Killian"], correct: 0 },
+            { q: "Quel industriel rival de Tony Stark crée l'armure Iron Monger dans le premier film ?", options: ["Obadiah Stane", "Justin Hammer", "Ivan Vanko"], correct: 0 },
+            { q: "Comment s'appelle le chat Flerken de Carol Danvers ?", options: ["Goose", "Tiger", "Whiskers"], correct: 0 }
+        ];
+
+        let activeQuizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let currentShuffledOptions = [];
+        let currentCorrectChoiceIndex = 0;
+        let hasAnsweredCurrent = false;
+
+        function startQuizGame() {
+            playTone(740, 'sine', 0.15, 0.08);
+            document.getElementById('gameBriefingScreen').style.display = 'none';
+            document.getElementById('game6PlayArea').style.display = 'flex';
+            
+            // Mélanger toute la base et en prendre 20 aléatoirement
+            let shuffledDB = [...masterQuestionsDB].sort(() => Math.random() - 0.5);
+            activeQuizQuestions = shuffledDB.slice(0, 20);
+            
+            currentQuizIndex = 0;
+            quizScore = 0;
+            updateQuizScoreUI();
+            loadQuizQuestion(0);
+        }
+
+        function resetQuizGame() {
+            playTone(580, 'triangle', 0.15, 0.08);
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('game6PlayArea').style.display = 'none';
+            document.getElementById('gameBriefingScreen').style.display = 'flex';
+        }
+
+        function loadQuizQuestion(index) {
+            currentQuizIndex = index;
+            hasAnsweredCurrent = false;
+            document.getElementById('quizRoundIndicator').textContent = `QUESTION ${index + 1} / 20`;
+            document.getElementById('nextQuestionBtn').style.display = 'none';
+
+            const qData = activeQuizQuestions[index];
+            document.getElementById('questionText').textContent = qData.q;
+
+            // Récupérer la bonne réponse originale
+            const originalCorrectText = qData.options[qData.correct];
+
+            // Mélanger les 3 options aléatoirement pour les placer sur les boutons
+            let shuffledOpts = [...qData.options].sort(() => Math.random() - 0.5);
+            currentShuffledOptions = shuffledOpts;
+
+            // Identifier où se trouve la bonne réponse après le mélange
+            currentCorrectChoiceIndex = shuffledOpts.indexOf(originalCorrectText);
+
+            // Assigner aux 3 boutons
+            for (let i = 0; i < 3; i++) {
+                const btn = document.getElementById(`ansBtn${i}`);
+                btn.className = 'answer-btn';
+                btn.disabled = false;
+                document.getElementById(`ansText${i}`).textContent = shuffledOpts[i];
+            }
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (hasAnsweredCurrent) return;
+            hasAnsweredCurrent = true;
+
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`ansBtn${i}`).disabled = true;
+            }
+
+            if (selectedIndex === currentCorrectChoiceIndex) {
+                quizScore++;
+                playTone(880, 'sine', 0.18, 0.08);
+                document.getElementById(`ansBtn${selectedIndex}`).classList.add('correct');
+            } else {
+                playTone(300, 'triangle', 0.2, 0.08);
+                document.getElementById(`ansBtn${selectedIndex}`).classList.add('reveal-correct'); // Fausse sélection
+                document.getElementById(`ansBtn${currentCorrectChoiceIndex}`).classList.add('correct'); // Montrer la vraie
+            }
+
+            updateQuizScoreUI();
+            document.getElementById('nextQuestionBtn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            playTone(600, 'sine', 0.1, 0.05);
+            if (currentQuizIndex < activeQuizQuestions.length - 1) {
+                loadQuizQuestion(currentQuizIndex + 1);
+            } else {
+                showQuizFinalSummary();
+            }
+        }
+
+        function updateQuizScoreUI() {
+            document.getElementById('quizScoreDisplay').textContent = quizScore;
+        }
+
+        function showQuizFinalSummary() {
+            playTone(950, 'sine', 0.25, 0.1);
+            document.getElementById('game6PlayArea').style.display = 'none';
+            
+            const modal = document.getElementById('globalModal');
+            const title = document.getElementById('globalResultTitle');
+            const scoreText = document.getElementById('globalScoreText');
+
+            scoreText.textContent = `Score final de la communauté : ${quizScore} / 20 bonnes réponses !`;
+
+            if (quizScore >= 17) {
+                title.textContent = "EXPERTS SUPRÊMES MARVEL !";
+                title.style.color = "#00ff66";
+            } else if (quizScore >= 10) {
+                title.textContent = "TRÈS BELLE CULTURE MARVEL !";
+                title.style.color = "var(--cyan)";
+            } else {
+                title.textContent = "ENTRAÎNEMENT REQUIS AVEC THANOS !";
+                title.style.color = "var(--gold)";
+            }
+
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

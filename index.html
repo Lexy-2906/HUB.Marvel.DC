@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Multiverse Command Hub</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-glow: rgba(0, 240, 255, 0.55);
+            --cyan-dim: rgba(0, 240, 255, 0.22);
+            --red: #ff2a4b;
+            --red-glow: rgba(255, 42, 75, 0.55);
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --gold-glow: rgba(255, 170, 0, 0.55);
+            --bg-dark: #02050b;
+            --panel-bg: rgba(5, 16, 30, 0.82);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE & HUD ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 40%, rgba(0, 140, 255, 0.16) 0%, transparent 65%),
+                radial-gradient(circle at 12% 18%, rgba(255, 42, 75, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 88% 82%, rgba(0, 240, 255, 0.1) 0%, transparent 45%),
+                linear-gradient(180deg, #010308 0%, #051122 50%, #010308 100%);
+            z-index: -4;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+            background-size: 42px 42px;
+            z-index: -3;
+            mask-image: radial-gradient(ellipse at center, black 45%, transparent 92%);
+        }
+
+        .bg-hud-ring {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -2;
+            transform: translate(-50%, -50%);
+        }
+
+        .ring-outer {
+            width: 780px;
+            height: 780px;
+            border: 1px dashed rgba(0, 240, 255, 0.14);
+            animation: spinCW 65s linear infinite;
+        }
+
+        .ring-inner {
+            width: 540px;
+            height: 540px;
+            border: 1px solid rgba(255, 170, 0, 0.09);
+            border-top: 2px solid rgba(0, 240, 255, 0.22);
+            border-bottom: 2px solid rgba(255, 42, 75, 0.22);
+            animation: spinCCW 40s linear infinite;
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.16) 0px,
+                rgba(0, 0, 0, 0.16) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 900;
+        }
+
+        /* ================= BARRE TÉLÉMÉTRIQUE SUPÉRIEURE ================= */
+        .telemetry-bar {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 22px;
+            background: rgba(3, 10, 20, 0.85);
+            border: 1px solid var(--cyan-dim);
+            border-left: 3px solid var(--cyan);
+            border-right: 3px solid var(--red);
+            backdrop-filter: blur(10px);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--cyan);
+            margin-bottom: 25px;
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.12);
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #00ff66;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff66;
+            margin-right: 8px;
+            animation: pulseDot 1.6s infinite;
+        }
+
+        .telemetry-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .telemetry-tag {
+            color: rgba(224, 247, 255, 0.7);
+        }
+
+        .telemetry-tag span {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* ================= EN-TÊTE HOLOGRAPHIQUE ================= */
+        .hub-header {
+            text-align: center;
+            margin: 10px 0 38px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .hub-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--gold);
+            border: 1px solid rgba(255, 170, 0, 0.5);
+            padding: 6px 18px;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            margin-bottom: 14px;
+            background: rgba(255, 170, 0, 0.08);
+            box-shadow: 0 0 18px rgba(255, 170, 0, 0.2);
+        }
+
+        .hub-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.7rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #0088ff 0%, #00f0ff 35%, #ffffff 50%, #ff2a4b 85%, #ffaa00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.35));
+            margin-bottom: 10px;
+        }
+
+        .hub-subtitle {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            color: rgba(224, 247, 255, 0.78);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ================= GRILLE DES 9 MODULES : 2 COLONNES ================= */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 45px;
+            z-index: 10;
+        }
+
+        @media (max-width: 680px) {
+            .games-grid { grid-template-columns: 1fr; }
+            .hub-title { font-size: 1.9rem; }
+        }
+
+        .game-card {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            padding: 26px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            cursor: pointer;
+            clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+            box-shadow: inset 0 0 25px rgba(0, 240, 255, 0.05), 0 8px 25px rgba(0, 0, 0, 0.65);
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            transition: 0.3s;
+        }
+
+        .game-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.12) 0%, transparent 45%, rgba(255, 42, 75, 0.08) 100%);
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+        }
+
+        .game-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: 0 0 32px rgba(0, 240, 255, 0.42), inset 0 0 25px rgba(0, 240, 255, 0.16);
+            background: rgba(8, 24, 46, 0.94);
+        }
+
+        .game-card:hover::before {
+            background: linear-gradient(90deg, var(--blue-dc), var(--gold), var(--red));
+            height: 4px;
+        }
+
+        .game-card:hover::after {
+            opacity: 1;
+        }
+
+        .card-top-meta {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+        }
+
+        .module-code {
+            color: var(--gold);
+            letter-spacing: 1.5px;
+            font-weight: bold;
+        }
+
+        .universe-chip {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.68rem;
+            letter-spacing: 1px;
+            background: rgba(0, 240, 255, 0.12);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        .chip-marvel {
+            background: rgba(255, 42, 75, 0.15);
+            color: #ff6b81;
+            border-color: rgba(255, 42, 75, 0.4);
+        }
+
+        .holo-icon-ring {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.18) 0%, rgba(2, 8, 18, 0.9) 75%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            margin-bottom: 12px;
+            position: relative;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.2);
+            transition: 0.35s;
+        }
+
+        .holo-icon-ring::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255, 170, 0, 0.45);
+            animation: spinCW 18s linear infinite;
+        }
+
+        .game-card:hover .holo-icon-ring {
+            transform: scale(1.08);
+            border-color: var(--gold);
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.55);
+        }
+
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+            line-height: 1.3;
+        }
+
+        .game-desc {
+            font-size: 0.92rem;
+            color: rgba(224, 247, 255, 0.68);
+            margin-bottom: 16px;
+            line-height: 1.35;
+        }
+
+        .launch-btn {
+            margin-top: auto;
+            width: 100%;
+            background: linear-gradient(90deg, rgba(0, 240, 255, 0.14), rgba(0, 136, 255, 0.2));
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 10px 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: 0.25s;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        }
+
+        .game-card:hover .launch-btn {
+            background: linear-gradient(90deg, #00f0ff, #0088ff);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        /* ================= SÉQUENCE DE CHARGEMENT HOLOGRAPHIQUE ================= */
+        #holoLoaderOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 14, 0.95);
+            backdrop-filter: blur(14px);
+            z-index: 3000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .reactor-loader {
+            position: relative;
+            width: 190px;
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .loader-ring-1 {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--cyan);
+            border-bottom-color: var(--cyan);
+            box-shadow: 0 0 25px var(--cyan-glow);
+            animation: spinCW 1.4s linear infinite;
+        }
+
+        .loader-ring-2 {
+            position: absolute;
+            inset: 16px;
+            border-radius: 50%;
+            border: 3px dashed var(--gold);
+            animation: spinCCW 2.2s linear infinite;
+        }
+
+        .loader-ring-3 {
+            position: absolute;
+            inset: 34px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-left-color: var(--red);
+            border-right-color: var(--blue-dc);
+            animation: spinCW 1s linear infinite;
+        }
+
+        .loader-core {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 0%, var(--cyan) 45%, rgba(0, 136, 255, 0.2) 80%);
+            box-shadow: 0 0 35px var(--cyan), 0 0 60px var(--blue-dc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.05rem;
+            color: #02060e;
+            animation: pulseCore 0.9s ease-in-out infinite alternate;
+        }
+
+        .loader-status-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 900;
+            letter-spacing: 2.5px;
+            color: #fff;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .loader-target-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 22px;
+        }
+
+        .progress-track {
+            width: 100%;
+            max-width: 440px;
+            height: 10px;
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 14px;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue-dc), var(--cyan), var(--gold));
+            box-shadow: 0 0 15px var(--cyan);
+            transition: width 0.08s linear;
+        }
+
+        .loader-console-text {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.88rem;
+            color: var(--cyan);
+            letter-spacing: 1px;
+        }
+
+        /* ================= PIED DE PAGE ================= */
+        footer {
+            padding: 15px 28px;
+            border-top: 1px solid rgba(0, 240, 255, 0.22);
+            background: rgba(2, 8, 16, 0.92);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: rgba(224, 247, 255, 0.6);
+            z-index: 10;
+            width: 100%;
+            max-width: 900px;
+            margin-top: auto;
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.7);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 800; }
+
+        /* ================= ANIMATIONS ================= */
+        @keyframes spinCW {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spinCCW {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes pulseCore {
+            0% { transform: scale(0.94); filter: brightness(0.95); }
+            100% { transform: scale(1.06); filter: brightness(1.2); }
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="bg-hud-ring ring-outer"></div>
+    <div class="bg-hud-ring ring-inner"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre Télémétrique Supérieure -->
+    <div class="telemetry-bar">
+        <div>
+            <span class="status-dot"></span> SYSTÈME HOLOGRAPHIQUE EN LIGNE // PROTOCOLE LIVE ACTIF
+        </div>
+        <div class="telemetry-right">
+            <div class="telemetry-tag">MODULES : <span>09 / 09 PRÊTS</span></div>
+            <div class="telemetry-tag">ARCHITECT : <span>Lexy.dev</span></div>
+        </div>
+    </div>
+
+    <!-- En-tête du Hub -->
+    <header class="hub-header">
+        <div class="hub-badge">⚡ STARK INDUSTRIES // WAYNE TECH INTERFACE</div>
+        <h1 class="hub-title">MULTIVERSE COMMAND HUB</h1>
+        <p class="hub-subtitle">Initialisez un module de simulation pour la communauté</p>
+    </header>
+
+    <!-- Grille des 9 Modules de Jeux (2 colonnes) -->
+    <main class="games-grid">
+        <!-- Jeu 1 -->
+        <a href="jeu1.html" class="game-card" onclick="launchModule(event, 'jeu1.html', 'Arène DC Vs Marvel', '01')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 01</span>
+                <span class="universe-chip">DC VS MARVEL</span>
+            </div>
+            <div class="holo-icon-ring">⚔️</div>
+            <h2 class="game-title">Arène DC Vs Marvel</h2>
+            <p class="game-desc">Duels tactiques et affrontements directs entre légendes.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+
+        <!-- Jeu 2 -->
+        <a href="jeu2.html" class="game-card" onclick="launchModule(event, 'jeu2.html', 'Conseil de Crise', '02')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 02</span>
+                <span class="universe-chip">STRATÉGIE</span>
+            </div>
+            <div class="holo-icon-ring">🛡️</div>
+            <h2 class="game-title">Conseil de Crise</h2>
+            <p class="game-desc">Composez l'escouade idéale face aux menaces majeures.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+
+        <!-- Jeu 3 -->
+        <a href="jeu3.html" class="game-card" onclick="launchModule(event, 'jeu3.html', 'Arsenal du Multivers', '03')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 03</span>
+                <span class="universe-chip">ARTEFACTS</span>
+            </div>
+            <div class="holo-icon-ring">⚡</div>
+            <h2 class="game-title">Arsenal du Multivers</h2>
+            <p class="game-desc">Reliques cosmiques, armures et équipements iconiques.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+
+        <!-- Jeu 4 -->
+        <a href="jeu4.html" class="game-card" onclick="launchModule(event, 'jeu4.html', 'Le Tribunal des Héros', '04')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 04</span>
+                <span class="universe-chip">DÉBAT LIVE</span>
+            </div>
+            <div class="holo-icon-ring">⚖️</div>
+            <h2 class="game-title">Le Tribunal des Héros</h2>
+            <p class="game-desc">Débats tranchés et verdicts en direct avec le tchat.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+
+        <!-- Jeu 5 -->
+        <a href="jeu5.html" class="game-card" onclick="launchModule(event, 'jeu5.html', 'Qui suis-je ?', '05')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 05</span>
+                <span class="universe-chip">SCANNER</span>
+            </div>
+            <div class="holo-icon-ring">👁️</div>
+            <h2 class="game-title">Qui suis-je ?</h2>
+            <p class="game-desc">Démasquez 20 héros brouillés à l'aide de 3 indices.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+
+        <!-- Jeu 6 -->
+        <a href="jeu6.html" class="game-card" onclick="launchModule(event, 'jeu6.html', 'Quizz Express Marvel', '06')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 06</span>
+                <span class="universe-chip chip-marvel">MARVEL</span>
+            </div>
+            <div class="holo-icon-ring">🧬</div>
+            <h2 class="game-title">Quizz Express Marvel</h2>
+            <p class="game-desc">20 questions aléatoires parmi 100 défis MCU & Comics.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+
+        <!-- Jeu 7 -->
+        <a href="jeu7.html" class="game-card" onclick="launchModule(event, 'jeu7.html', 'Vrai ou Faux', '07')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 07</span>
+                <span class="universe-chip">CINÉ & SÉRIES</span>
+            </div>
+            <div class="holo-icon-ring">💠</div>
+            <h2 class="game-title">Vrai ou Faux</h2>
+            <p class="game-desc">100 anecdotes et pièges sur les films et séries Marvel & DC.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+
+        <!-- Jeu 8 -->
+        <a href="jeu8.html" class="game-card" onclick="launchModule(event, 'jeu8.html', 'Trouve l\'intrus', '08')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 08</span>
+                <span class="universe-chip">LOGIQUE</span>
+            </div>
+            <div class="holo-icon-ring">🔍</div>
+            <h2 class="game-title">Trouve l'intrus</h2>
+            <p class="game-desc">15 grilles de déduction pour repérer l'élément infiltré.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+
+        <!-- Jeu 9 -->
+        <a href="jeu9.html" class="game-card" onclick="launchModule(event, 'jeu9.html', 'Devine le Perso', '09')">
+            <div class="card-top-meta">
+                <span class="module-code">MOD // 09</span>
+                <span class="universe-chip chip-marvel">PIXEL ART</span>
+            </div>
+            <div class="holo-icon-ring">👾</div>
+            <h2 class="game-title">Devine le Perso</h2>
+            <p class="game-desc">Identifiez les héros Marvel à travers 4 niveaux de pixelisation.</p>
+            <span class="launch-btn">Initialiser ➔</span>
+        </a>
+    </main>
+
+    <!-- Superposition de Chargement Holographique -->
+    <div id="holoLoaderOverlay">
+        <div class="reactor-loader">
+            <div class="loader-ring-1"></div>
+            <div class="loader-ring-2"></div>
+            <div class="loader-ring-3"></div>
+            <div class="loader-core" id="loaderPercent">0%</div>
+        </div>
+        <div class="loader-status-title">INITIALISATION DU MODULE <span id="loaderModNum">01</span></div>
+        <div class="loader-target-name" id="loaderGameName">CHARGEMENT...</div>
+        <div class="progress-track">
+            <div class="progress-fill" id="loaderProgressBar"></div>
+        </div>
+        <div class="loader-console-text" id="loaderConsoleMsg">CONNEXION AU RÉSEAU STARK-WAYNE...</div>
+    </div>
+
+    <!-- Pied de page -->
+    <footer>
+        <div>STARK INDUSTRIES // WAYNE TECH MULTIVERSE INTERFACE</div>
+        <div class="creator-tag">SYSTEM ARCHITECT // <strong>Lexy.dev</strong></div>
+    </footer>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playBootSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const now = audioCtx.currentTime;
+
+            const osc1 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(220, now);
+            osc1.frequency.exponentialRampToValueAtTime(880, now + 0.45);
+            gain1.gain.setValueAtTime(0.06, now);
+            gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            osc1.connect(gain1);
+            gain1.connect(audioCtx.destination);
+            osc1.start(now);
+            osc1.stop(now + 0.5);
+
+            const osc2 = audioCtx.createOscillator();
+            const gain2 = audioCtx.createGain();
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(1180, now + 0.52);
+            gain2.gain.setValueAtTime(0.05, now + 0.52);
+            gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+            osc2.connect(gain2);
+            gain2.connect(audioCtx.destination);
+            osc2.start(now + 0.52);
+            osc2.stop(now + 0.72);
+        }
+
+        const bootMessages = [
+            "CALIBRAGE DES CAPTEURS HOLOGRAPHIQUES...",
+            "SYNCHRONISATION DES BASES MARVEL & DC...",
+            "CHARGEMENT DES PROTOCOLES D'ARÈNE...",
+            "VERROUILLAGE DE L'INTERFACE TACTIQUE...",
+            "ACCÈS AUTORISÉ // LANCEMENT IMINENT"
+        ];
+
+        function launchModule(event, targetUrl, gameTitle, modNumber) {
+            event.preventDefault();
+            playBootSound();
+
+            const overlay = document.getElementById('holoLoaderOverlay');
+            const modNumEl = document.getElementById('loaderModNum');
+            const nameEl = document.getElementById('loaderGameName');
+            const percentEl = document.getElementById('loaderPercent');
+            const barEl = document.getElementById('loaderProgressBar');
+            const consoleEl = document.getElementById('loaderConsoleMsg');
+
+            modNumEl.textContent = modNumber;
+            nameEl.textContent = gameTitle.toUpperCase();
+            percentEl.textContent = "0%";
+            barEl.style.width = "0%";
+            consoleEl.textContent = bootMessages[0];
+
+            overlay.style.display = 'flex';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 14) + 8;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                }
+
+                percentEl.textContent = `${progress}%`;
+                barEl.style.width = `${progress}%`;
+
+                const msgIndex = Math.min(
+                    bootMessages.length - 1,
+                    Math.floor((progress / 100) * bootMessages.length)
+                );
+                consoleEl.textContent = bootMessages[msgIndex];
+
+                if (progress === 100) {
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 220);
+                }
+            }, 65);
+        }
+    </script>
+
+</body>
+</html>

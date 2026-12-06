@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 03 - Pouvoir vs Gadget</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #03070e;
+            --panel-bg: rgba(6, 18, 32, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 75, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #02050a 0%, #061224 50%, #02050a 100%);
+            z-index: -3;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(4, 12, 24, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--cyan-dim);
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+
+        /* Écran d'accueil / Règles du jeu */
+        #briefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+            box-sizing: border-box;
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            font-weight: 900;
+            background: linear-gradient(90deg, #0088ff, #ffffff, #ff2a4b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #0066cc, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.85);
+        }
+
+        /* Styles du Jeu 3 : Pouvoir vs Gadget */
+        #gamePlayArea {
+            width: 100%;
+            max-width: 850px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ffffff, var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+        }
+
+        .duel-card {
+            width: 100%;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            text-align: center;
+            margin-bottom: 25px;
+            box-sizing: border-box;
+            backdrop-filter: blur(6px);
+        }
+
+        .duel-category-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .duel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        @media (max-width: 700px) {
+            .options-container { grid-template-columns: 1fr; }
+        }
+
+        .option-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(0, 240, 255, 0.4);
+            border-radius: 10px;
+            padding: 30px 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-box:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 240, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .option-logo {
+            font-size: 3.5rem;
+            filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.6));
+        }
+
+        .option-universe {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            padding: 3px 8px;
+            border-radius: 3px;
+        }
+
+        .universe-dc { color: var(--blue-dc); border: 1px solid var(--blue-dc); background: rgba(0, 136, 255, 0.15); }
+        .universe-marvel { color: var(--red); border: 1px solid var(--red); background: rgba(255, 42, 75, 0.15); }
+
+        .option-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .scoreboard {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            background: var(--panel-bg);
+            border: 1px solid var(--cyan);
+            padding: 15px 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Modal global de fin */
+        #globalModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background: #0d131f;
+            border: 3px solid var(--gold);
+            padding: 38px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.5);
+            animation: popIn 0.45s ease-out;
+        }
+
+        .modal-content h2 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-top: 0; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 13px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:hover { background: #ffe680; transform: scale(1.05); }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil Hub</a>
+            <button class="nav-btn reset-btn-top" onclick="resetToBriefing()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Règles du jeu -->
+    <div id="briefingScreen">
+        <div class="briefing-title">Arsenal du Multivers : Pouvoir vs Gadget</div>
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Déroulement du Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. Duels Directs :</strong> Affrontez directement un Pouvoir DC face à un Pouvoir Marvel, ou un Gadget Marvel face à un Gadget DC.</li>
+                <li><strong>2. Choix Simple :</strong> Le tchat choisit d'un simple clic son camp préféré pour chaque confrontation.</li>
+                <li><strong>3. Score Global :</strong> Enchaînez les duels pour déterminer quel univers ou type d'équipement s'impose.</li>
+            </ul>
+        </div>
+        <button class="start-match-btn" onclick="startArsenalGame()">▶ Lancer l'Arsenal</button>
+    </div>
+
+    <!-- Contenu principal du jeu -->
+    <div id="gamePlayArea">
+        <h1>Arsenal du Multivers</h1> 
+
+        <div class="duel-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <div class="duel-category-tag" id="categoryTag" style="margin-bottom:0;">CATÉGORIE</div>
+                <div style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: var(--cyan);" id="roundIndicator">MANCHE 1 / 10</div>
+            </div>
+            <div class="duel-title" id="duelTitle">Titre du duel</div>
+
+            <div class="options-container">
+                <div class="option-box" onclick="voteOption('opt1')">
+                    <div class="option-logo" id="logoOpt1">⚡</div>
+                    <span class="option-universe" id="tagOpt1">DC</span>
+                    <div class="option-name" id="nameOpt1">Nom 1</div>
+                </div>
+
+                <div class="option-box" onclick="voteOption('opt2')">
+                    <div class="option-logo" id="logoOpt2">🛡️</div>
+                    <span class="option-universe" id="tagOpt2">MARVEL</span>
+                    <div class="option-name" id="nameOpt2">Nom 2</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="scoreboard" id="scoreBoard"> 
+            SCORE GLOBAL : <span id="labelOpt1" style="color:var(--blue-dc);">OPTION 1</span> <span id="scoreOpt1" style="color:var(--gold);">0</span> - <span id="scoreOpt2" style="color:var(--cyan);">0</span> <span id="labelOpt2" style="color:var(--red);">OPTION 2</span>
+        </div> 
+    </div>
+
+    <!-- Pop-up Global de fin -->
+    <div id="globalModal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold); margin-bottom: 10px; font-family: 'Orbitron', sans-serif;">ARSENAL DU MULTIVERS TERMINÉ !</h3>
+            <h2 id="globalWinnerTitle" style="font-family: 'Orbitron', sans-serif;">VAINQUEUR</h2>
+            <p id="globalScoreText" style="font-size: 1.2rem; margin: 20px 0;"></p>
+            <button class="restart-btn" onclick="resetToBriefing()">🔄 Recommencer</button>
+        </div>
+    </div>
+
+    <script>
+        const duelsList = [
+            // --- POUVOIRS (DC vs Marvel) ---
+            {
+                type: "POUVOIR // DC vs MARVEL",
+                opt1Name: "Vitesse de la Force Véloce (Flash)", opt1Univ: "DC", opt1Logo: "⚡",
+                opt2Name: "Vitesse Surhumaine (Quicksilver)", opt2Univ: "MARVEL", opt2Logo: "💨"
+            },
+            {
+                type: "POUVOIR // DC vs MARVEL",
+                opt1Name: "Super-Force & Vision Thermique (Superman)", opt1Univ: "DC", opt1Logo: "🦸‍♂️",
+                opt2Name: "Puissance et Foudre d'Asgard (Thor)", opt2Univ: "MARVEL", opt2Logo: "🔨"
+            },
+            {
+                type: "POUVOIR // DC vs MARVEL",
+                opt1Name: "Magie et Invocations (Shazam)", opt1Univ: "DC", opt1Logo: "✨",
+                opt2Name: "Magie Mystique suprême (Dr Strange)", opt2Univ: "MARVEL", opt2Logo: "🔮"
+            },
+            {
+                type: "POUVOIR // DC vs MARVEL",
+                opt1Name: "Maîtrise de l'Eau et des Océans (Aquaman)", opt1Univ: "DC", opt1Logo: "🔱",
+                opt2Name: "Colère des Profondeurs (Namor)", opt2Univ: "MARVEL", opt2Logo: "🌊"
+            },
+            {
+                type: "POUVOIR // DC vs MARVEL",
+                opt1Name: "Télépathie et Contrôle Mental (Martian Manhunter)", opt1Univ: "DC", opt1Logo: "🧠",
+                opt2Name: "Télépathie Alpha (Professeur X)", opt2Univ: "MARVEL", opt2Logo: "🌀"
+            },
+
+            // --- GADGETS (Marvel vs DC) ---
+            {
+                type: "GADGET // MARVEL vs DC",
+                opt1Name: "Armure Nanotechnologique Mark L (Iron Man)", opt1Univ: "MARVEL", opt1Logo: "🦾",
+                opt2Name: "Armure Hellbat (Batman)", opt2Univ: "DC", opt2Logo: "🦇"
+            },
+            {
+                type: "GADGET // MARVEL vs DC",
+                opt1Name: "Bouclier en Vibranium (Captain America)", opt1Univ: "MARVEL", opt1Logo: "🛡️",
+                opt2Name: "Lasso de Vérité & Bracelets (Wonder Woman)", opt2Univ: "DC", opt2Logo: "💫"
+            },
+            {
+                type: "GADGET // MARVEL vs DC",
+                opt1Name: "Toile-Shooters Avancés (Spider-Man)", opt1Univ: "MARVEL", opt1Logo: "🕸️",
+                opt2Name: "Ceinture à Gadgets et Batarangs (Batman)", opt2Univ: "DC", opt2Logo: "🪃"
+            },
+            {
+                type: "GADGET // MARVEL vs DC",
+                opt1Name: "Propulseurs et Rayon Unibeam (Iron Man)", opt1Univ: "MARVEL", opt1Logo: "🔥",
+                opt2Name: "Anneau de Puissance (Green Lantern)", opt2Univ: "DC", opt2Logo: "💍"
+            },
+            {
+                type: "GADGET // MARVEL vs DC",
+                opt1Name: "Équipement de tir tactique (Hawkeye)", opt1Univ: "MARVEL", opt1Logo: "🏹",
+                opt2Name: "Arc et flèches spéciales (Green Arrow)", opt2Univ: "DC", opt2Logo: "🎯"
+            }
+        ];
+
+        let currentIndex = 0;
+        let scoreOpt1 = 0;
+        let scoreOpt2 = 0;
+
+        function startArsenalGame() {
+            document.getElementById('briefingScreen').style.display = 'none';
+            document.getElementById('gamePlayArea').style.display = 'flex';
+            currentIndex = 0;
+            scoreOpt1 = 0;
+            scoreOpt2 = 0;
+            loadDuel(0);
+        }
+
+        function resetToBriefing() {
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('gamePlayArea').style.display = 'none';
+            document.getElementById('briefingScreen').style.display = 'flex';
+        }
+
+        function loadDuel(index) {
+            currentIndex = index;
+            const duel = duelsList[index];
+
+            document.getElementById('roundIndicator').textContent = `MANCHE ${index + 1} / ${duelsList.length}`;
+            document.getElementById('categoryTag').textContent = duel.type;
+            document.getElementById('duelTitle').textContent = `Confrontation #${index + 1}`;
+
+            document.getElementById('logoOpt1').textContent = duel.opt1Logo;
+            document.getElementById('tagOpt1').textContent = duel.opt1Univ;
+            document.getElementById('tagOpt1').className = `option-universe ${duel.opt1Univ === 'DC' ? 'universe-dc' : 'universe-marvel'}`;
+            document.getElementById('nameOpt1').textContent = duel.opt1Name;
+
+            document.getElementById('logoOpt2').textContent = duel.opt2Logo;
+            document.getElementById('tagOpt2').textContent = duel.opt2Univ;
+            document.getElementById('tagOpt2').className = `option-universe ${duel.opt2Univ === 'DC' ? 'universe-dc' : 'universe-marvel'}`;
+            document.getElementById('nameOpt2').textContent = duel.opt2Name;
+
+            document.getElementById('labelOpt1').textContent = duel.opt1Name.split(' ')[0];
+            document.getElementById('labelOpt2').textContent = duel.opt2Name.split(' ')[0];
+
+            updateScoreDisplay();
+        }
+
+        function voteOption(choice) {
+            if (choice === 'opt1') {
+                scoreOpt1++;
+            } else {
+                scoreOpt2++;
+            }
+
+            updateScoreDisplay();
+
+            if (currentIndex < duelsList.length - 1) {
+                loadDuel(currentIndex + 1);
+            } else {
+                showFinalResult();
+            }
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('scoreOpt1').textContent = scoreOpt1;
+            document.getElementById('scoreOpt2').textContent = scoreOpt2;
+        }
+
+        function showFinalResult() {
+            const modal = document.getElementById('globalModal');
+            const title = document.getElementById('globalWinnerTitle');
+            const scoreText = document.getElementById('globalScoreText');
+
+            scoreText.textContent = `Score final : (${scoreOpt1}) - (${scoreOpt2})`;
+
+            if (scoreOpt1 > scoreOpt2) {
+                title.textContent = "VICTOIRE DE LA PREMIÈRE OPTION !";
+                title.style.color = "var(--blue-dc)";
+            } else if (scoreOpt2 > scoreOpt1) {
+                title.textContent = "VICTOIRE DE LA SECONDE OPTION !";
+                title.style.color = "var(--red)";
+            } else {
+                title.textContent = "ÉGALITÉ PARFAITE !";
+                title.style.color = "var(--gold)";
+            }
+
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

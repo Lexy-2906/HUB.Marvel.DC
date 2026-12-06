@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STARK-WAYNE // Module 08 - Trouve l'Intrus</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+        :root {
+            --cyan: #00f0ff;
+            --cyan-dim: rgba(0, 240, 255, 0.25);
+            --red: #ff2a4b;
+            --green: #00ff66;
+            --blue-dc: #0088ff;
+            --gold: #ffaa00;
+            --bg-dark: #03070e;
+            --panel-bg: rgba(6, 18, 32, 0.78);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* ================= ARRIÈRE-PLAN HOLOGRAPHIQUE ================= */
+        .holo-bg {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 45%, rgba(0, 140, 255, 0.14) 0%, transparent 65%),
+                radial-gradient(circle at 15% 20%, rgba(255, 42, 75, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08) 0%, transparent 45%),
+                linear-gradient(180deg, #02050a 0%, #061224 50%, #02050a 100%);
+            z-index: -3;
+        }
+
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Barre de navigation supérieure */
+        .top-nav {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: rgba(4, 12, 24, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--cyan-dim);
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10;
+        }
+
+        .nav-btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(0, 240, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 8px 16px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.25s;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        .reset-btn-top {
+            background: rgba(255, 170, 0, 0.12);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .reset-btn-top:hover {
+            background: var(--gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .creator-tag {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(0, 240, 255, 0.65);
+        }
+
+        .creator-tag strong { color: var(--cyan); font-weight: 700; }
+
+        /* Écran d'accueil / Règles du jeu */
+        #gameBriefingScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 850px;
+            background: var(--panel-bg);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .briefing-badge {
+            display: inline-block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+
+        .briefing-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #ffaa00, #ffffff, #00f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .rules-box {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.5);
+            border-left: 3px solid var(--cyan);
+            padding: 20px 24px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .rules-box h3 {
+            margin-top: 0;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .rules-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 1.05rem;
+            color: #d8f3ff;
+        }
+
+        .rules-list li strong { color: var(--gold); }
+
+        .start-match-btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ffaa00, #00f0ff);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.5);
+            transition: 0.25s;
+        }
+
+        .start-match-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(255, 170, 0, 0.85);
+        }
+
+        /* ================= ZONE DE JEU 8 : TROUVE L'INTRUS ================= */
+        #game8PlayArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .intrus-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 12px 22px;
+            border-radius: 8px;
+            border: 1px solid var(--cyan);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .intrus-card {
+            width: 100%;
+            background: rgba(12, 18, 35, 0.92);
+            border: 2px solid var(--cyan);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .instruction-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            color: var(--gold);
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        .option-btn {
+            background: rgba(0, 240, 255, 0.08);
+            border: 2px solid rgba(0, 240, 255, 0.35);
+            border-radius: 10px;
+            padding: 22px 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #e0f7ff;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 90px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--cyan);
+            background: rgba(0, 240, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        /* États après sélection */
+        .option-btn.correct-intruder {
+            border-color: var(--green) !important;
+            background: rgba(0, 255, 102, 0.25) !important;
+            color: var(--green) !important;
+            box-shadow: 0 0 25px rgba(0, 255, 102, 0.6) !important;
+        }
+
+        .option-btn.wrong-selected {
+            border-color: var(--red) !important;
+            background: rgba(255, 42, 75, 0.25) !important;
+            color: var(--red) !important;
+            box-shadow: 0 0 25px rgba(255, 42, 75, 0.6) !important;
+        }
+
+        .option-btn.dimmed {
+            opacity: 0.4;
+        }
+
+        /* Boîte d'explication */
+        .explanation-box {
+            display: none;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            border-left: 4px solid var(--gold);
+            padding: 16px 20px;
+            border-radius: 6px;
+            text-align: left;
+            margin-bottom: 22px;
+            animation: popIn 0.3s ease-out;
+        }
+
+        .explanation-status {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .explanation-detail {
+            font-size: 1.1rem;
+            color: #d8f3ff;
+            line-height: 1.4;
+        }
+
+        .next-btn {
+            display: none;
+            padding: 14px 32px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            border: none;
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.5);
+            transition: 0.25s;
+        }
+
+        .next-btn:hover {
+            background: #fff;
+            box-shadow: 0 0 25px #fff;
+            transform: scale(1.04);
+        }
+
+        /* Modal global de fin */
+        #globalModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0d131f;
+            border: 3px solid var(--gold);
+            padding: 38px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 0 35px rgba(255, 204, 0, 0.5);
+            animation: popIn 0.45s ease-out;
+        }
+
+        .modal-content h2 { font-family: 'Orbitron', sans-serif; font-size: 2rem; margin-top: 0; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 13px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: var(--gold);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:hover { background: #ffe680; transform: scale(1.05); }
+
+        /* Footer */
+        footer {
+            padding: 12px 28px;
+            border-top: 1px solid rgba(0, 240, 255, 0.18);
+            background: rgba(2, 8, 16, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: rgba(224, 247, 255, 0.55);
+            z-index: 10;
+            width: 100%;
+            margin-top: auto;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="holo-bg"></div>
+    <div class="hex-grid"></div>
+    <div class="scanlines"></div>
+
+    <!-- Barre de navigation supérieure -->
+    <div class="top-nav">
+        <div class="nav-btn-group">
+            <a href="index.html" class="nav-btn">🏠 Accueil HUB</a>
+            <button class="nav-btn reset-btn-top" onclick="resetIntrusGame()">🔄 Réinitialiser</button>
+        </div>
+        <div class="creator-tag">
+            ARCHITECT // <strong>Lexy.dev</strong>
+        </div>
+    </div>
+
+    <!-- Écran d'accueil / Règles du jeu -->
+    <div id="gameBriefingScreen">
+        <div class="briefing-badge">MODULE 08 // BRIEFING TACTIQUE</div>
+        <h2 class="briefing-title">TROUVE L'INTRUS // MULTIVERS</h2>
+        
+        <div class="rules-box">
+            <h3>📋 Règles du jeu & Déroulement du Live :</h3>
+            <ul class="rules-list">
+                <li><strong>1. 4 Éléments par Manche :</strong> 3 partagent un point commun précis, 1 seul est l'intrus.</li>
+                <li><strong>2. 15 Grilles Aléatoires :</strong> Tirées parmi 60 grilles officielles Marvel & DC (ciné & séries).</li>
+                <li><strong>3. Cartes Mélangées :</strong> L'emplacement de l'intrus change aléatoirement à chaque manche !</li>
+            </ul>
+        </div>
+
+        <button class="start-match-btn" onclick="startIntrusGame()">
+            ▶ Lancer Trouve l'Intrus
+        </button>
+    </div>
+
+    <!-- Zone principale du Jeu 8 -->
+    <div id="game8PlayArea">
+        <div class="intrus-header">
+            <div style="color: var(--gold); font-weight: bold; letter-spacing: 1px;">
+                MANCHE // <span id="intrusRoundIndicator">GRILLE 1 / 15</span>
+            </div>
+            <div style="color: var(--cyan); font-weight: bold;">
+                SCORE : <span id="intrusScoreDisplay" style="color: #fff;">0</span> / 15
+            </div>
+        </div>
+
+        <div class="intrus-card">
+            <div class="instruction-title">🔍 QUEL EST L'INTRUS PARMI CES 4 ÉLÉMENTS ?</div>
+
+            <div class="options-grid" id="optionsGrid">
+                <!-- Généré dynamiquement en JS -->
+            </div>
+
+            <div class="explanation-box" id="explanationBox">
+                <div class="explanation-status" id="explanationStatus">VERDICT</div>
+                <div class="explanation-detail" id="explanationDetail">Explication détaillée...</div>
+            </div>
+
+            <button class="next-btn" id="nextGridBtn" onclick="nextGrid()">
+                Grille Suivante ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- Pop-up Global de fin -->
+    <div id="globalModal">
+        <div class="modal-content">
+            <h3 style="color: var(--gold); margin-bottom: 10px; font-family: 'Orbitron', sans-serif;">SESSION TERMINÉE !</h3>
+            <h2 id="globalResultTitle" style="color: var(--cyan);">BILAN DU TCHAT</h2>
+            <p id="globalScoreText" style="font-size: 1.3rem; margin: 20px 0;"></p>
+            <button class="restart-btn" onclick="resetIntrusGame()">🔄 Nouvelle Session (15 grilles)</button>
+        </div>
+    </div>
+
+    <footer>
+        <div>STARK INDUSTRIES // WAYNE TECH MULTIVERSE INTERFACE</div>
+        <div class="creator-tag">SYSTEM ARCHITECT // <strong>Lexy.dev</strong></div>
+    </footer>
+
+    <script>
+        let sfxEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.12, vol = 0.06) {
+            if (!sfxEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // Base de données complète de 60 grilles (Marvel & DC - Films & Séries)
+        const intrusDatabase = [
+            { opts: ["Iron Man", "Thor", "Batman", "Captain America"], intruder: "Batman", exp: "Batman est le seul héros de l'univers DC, les trois autres sont des Avengers du MCU." },
+            { opts: ["The Dark Knight", "Man of Steel", "The Avengers", "Aquaman"], intruder: "The Avengers", exp: "The Avengers est un film Marvel Studios, alors que les trois autres sont des films DC." },
+            { opts: ["Wakanda", "Gotham City", "Metropolis", "Themyscira"], intruder: "Wakanda", exp: "Wakanda est une nation fictive Marvel, les trois autres sont des villes ou îles de l'univers DC." },
+            { opts: ["Henry Cavill", "Robert Downey Jr.", "Chris Evans", "Scarlett Johansson"], intruder: "Henry Cavill", exp: "Henry Cavill incarne Superman chez DC, tandis que les trois autres font partie des acteurs principaux du MCU." },
+            { opts: ["Peacemaker", "Bloodsport", "Polka-Dot Man", "Star-Lord"], intruder: "Star-Lord", exp: "Star-Lord est un gardien de la galaxie chez Marvel, les trois autres font partie de la Suicide Squad chez DC." },
+            { opts: ["Asgard", "Sakaar", "Knowhere", "Gotham City"], intruder: "Gotham City", exp: "Gotham City est une ville terrienne de DC, les trois autres sont des lieux cosmiques ou extraterrestres de Marvel." },
+            { opts: ["Christopher Nolan", "Zack Snyder", "Matt Reeves", "Jon Favreau"], intruder: "Jon Favreau", exp: "Jon Favreau a réalisé Iron Man pour Marvel, tandis que les trois autres ont dirigé des films majeurs sur Batman ou Superman chez DC." },
+            { opts: ["Ben Affleck", "Christian Bale", "Michael Keaton", "Robert Downey Jr."], intruder: "Robert Downey Jr.", exp: "Robert Downey Jr. incarne Iron Man chez Marvel, les trois autres ont tous incarné Batman au cinéma." },
+            { opts: ["Harley Quinn", "Catwoman", "Poison Ivy", "Gamora"], intruder: "Gamora", exp: "Gamora est une héroïne cosmique de Marvel, les trois autres sont des criminelles ou anti-héroïnes de Gotham chez DC." },
+            { opts: ["Metropolis", "Central City", "Star City", "Asgard"], intruder: "Asgard", exp: "Asgard est un royaume céleste/extraterrestre de Marvel, les trois autres sont des villes terriennes de l'univers DC." },
+            { opts: ["Le Faucon", "War Machine", "Ant-Man", "Thor"], intruder: "Thor", exp: "Thor est un dieu asgardien doté de pouvoirs divins inhérents ; les trois autres utilisent des technologies avancées Stark/Pym." },
+            { opts: ["Wonder Woman", "Captain Marvel", "Scarlet Witch", "Black Widow"], intruder: "Black Widow", exp: "Black Widow est une humaine normale sans aucun super-pouvoir, les trois autres possèdent des capacités cosmiques ou divines surpuissantes." },
+            { opts: ["Iron Man", "Batman", "Hawkeye", "Spider-Man"], intruder: "Spider-Man", exp: "Spider-Man est le seul à posséder de vrais super-pouvoirs biologiques après une morsure, les trois autres sont des humains sans pouvoirs basés sur l'entraînement ou la tech." },
+            { opts: ["Loki", "Hela", "Thanos", "Zemo"], intruder: "Zemo", exp: "Zemo est un simple humain stratège sans aucun pouvoir, les trois autres sont des dieux ou des titans surpuissants." },
+            { opts: ["Bruce Banner", "Steve Rogers", "Thor", "Doctor Strange"], intruder: "Steve Rogers", exp: "Steve Rogers obtient ses capacités via un sérum scientifique physique, les trois autres tirent leurs pouvoirs de la magie, du cosmos ou des rayons gamma." },
+            { opts: ["Flash", "Superman", "Quicksilver", "Batman"], intruder: "Batman", exp: "Batman n'a aucune vitesse surhumaine ni super-pouvoir, contrairement aux trois autres sprinteurs/surhommes des deux univers." },
+            { opts: ["Vision", "Scarlet Witch", "Captain America", "Doctor Strange"], intruder: "Captain America", exp: "Captain America combat à l'aide d'arts martiaux et de son bouclier physique, les trois autres manipulent la magie ou l'énergie pure." },
+            { opts: ["Aquaman", "Namor", "Cyborg", "Mera"], intruder: "Cyborg", exp: "Cyborg est constitué de technologie cybernétique et terrienne, les trois autres sont des souverains ou êtres liés aux profondeurs aquatiques." },
+            { opts: ["Groot", "Rocket Raccoon", "Drax", "Tony Stark"], intruder: "Tony Stark", exp: "Tony Stark est un humain terrien, les trois autres sont des membres extraterrestres des Gardiens de la Galaxie." },
+            { opts: ["Superman", "Shazam", "Thor", "Batman"], intruder: "Batman", exp: "Batman est le seul à n'avoir aucun super-pouvoir divin ni capacité de vol, contrairement aux trois autres." },
+            { opts: ["Le Tesseract", "L'Œil d'Agamotto", "Le Sceptre de Loki", "Le Bouclier de Captain America"], intruder: "Le Bouclier de Captain America", exp: "C'est le seul objet de cette liste qui n'a jamais abrité de Pierre d'Infinité dans le MCU." },
+            { opts: ["Mjolnir", "Stormbreaker", "Le Bouclier de Captain America", "Le Gant de l'Infini"], intruder: "Le Bouclier de Captain America", exp: "Il a été forgé sur Terre par Howard Stark avec du vibranium, les trois autres ont été forgés par les nains de Nidavellir." },
+            { opts: ["Le Batarang", "Le Tesseract", "L'Aether", "L'Orbe"], intruder: "Le Batarang", exp: "C'est une arme de jet tactique de Batman, les trois autres sont des contenants de Pierres d'Infinité chez Marvel." },
+            { opts: ["Les Anneaux de Mandarin", "Mjolnir", "Le Batarang", "Le Trident d'Atlan"], intruder: "Le Batarang", exp: "C'est une simple arme de Batman sans pouvoir mystique, les trois autres sont des armes magiques ou cosmiques légendaires." },
+            { opts: ["Vibranium", "Adamantium", "Kryptonite", "Uru"], intruder: "Kryptonite", exp: "C'est un minerai radioactif mortel issu de l'univers DC, les trois autres sont des métaux fictifs de l'univers Marvel." },
+            { opts: ["Le Lasso de la Vérité", "Les Bracelets de Wonder Woman", "Le Bouclier de Captain America", "Le Bâton d'Escrime de Nightwing"], intruder: "Le Bouclier de Captain America", exp: "C'est un équipement militaire high-tech Marvel, les trois autres appartiennent à l'arsenal classique de DC." },
+            { opts: ["Le Sceptre de Loki", "Le Tesseract", "Le Casque d'Ant-Man", "L'Orbe de Morag"], intruder: "Le Casque d'Ant-Man", exp: "Il sert à contrôler les insectes et rétrécir via les particules Pym, les trois autres sont liés aux artefacts cosmiques/Pierres d'Infinité." },
+            { opts: ["Le Batarang", "La Batmobile", "Le Batwing", "Le Réacteur Arc"], intruder: "Le Réacteur Arc", exp: "C'est une source d'énergie propre inventée par Tony Stark, les trois autres font partie de l'arsenal de Batman." },
+            { opts: ["La Kryptonite", "Le Lasso de la Vérité", "Le Trident d'Atlan", "Le marteau Mjolnir"], intruder: "Le marteau Mjolnir", exp: "C'est l'arme de Thor chez Marvel, les trois autres sont des objets iconiques de l'univers DC." },
+            { opts: ["Le Masque de Batman", "Le Casque d'Iron Man", "Le Capuchon de Daredevil", "Le Masque de Spider-Man"], intruder: "Le Casque d'Iron Man", exp: "C'est un casque technologique blindé informatisé, les trois autres sont des masques en tissu ou en cuir moulé protégeant l'identité." },
+            { opts: ["Stark Industries", "Wayne Enterprises", "S.T.A.R. Labs", "Le Daily Bugle"], intruder: "Le Daily Bugle", exp: "C'est une entreprise de presse écrite/journal, les trois autres sont des mastodontes technologiques et industriels de recherche." },
+            { opts: ["Le Sanctum Sanctorum", "La Tour Stark", "Le Manoir Wayne", "Le Triskelion"], intruder: "Le Manoir Wayne", exp: "C'est la résidence de Bruce Wayne dans l'univers DC, les trois autres sont des bases ou QG majeurs du MCU." },
+            { opts: ["S.H.I.E.L.D.", "S.W.O.R.D.", "TVA", "La Ligue des Justiciers"], intruder: "La Ligue des Justiciers", exp: "C'est une équipe de super-héros de DC, les trois autres sont des agences gouvernementales ou temporelles de Marvel." },
+            { opts: ["L'Asile d'Arkham", "La Prison du Raft", "La prison de Seagate", "La prison de Kyln"], intruder: "L'Asile d'Arkham", exp: "C'est l'hôpital psychiatrique pour criminels de Gotham chez DC, les trois autres sont des prisons de l'univers Marvel." },
+            { opts: ["Wakanda", "Talokan", "Kamar-Taj", "Metropolis"], intruder: "Metropolis", exp: "Metropolis est une ville terrienne moderne de l'univers DC, les trois autres sont des civilisations ou sanctuaires cachés/mystiques de Marvel." },
+            { opts: ["Avengers Tower", "Avengers Compound", "Hall of Justice", "Sanctum Sanctorum"], intruder: "Hall of Justice", exp: "C'est le quartier général de la Justice League chez DC, les trois autres sont les bases des Avengers/Sorciers dans le MCU." },
+            { opts: ["Hydra", "A.I.M.", "Les Dix Anneaux", "LexCorp"], intruder: "LexCorp", exp: "C'est l'entreprise de Lex Luthor dans l'univers DC, les trois autres sont des organisations criminelles et terroristes du MCU." },
+            { opts: ["Le Daily Bugle", "Daily Planet", "Wayne Enterprises", "S.H.I.E.L.D."], intruder: "S.H.I.E.L.D.", exp: "C'est une agence d'espionnage paramilitaire, les trois autres sont des sociétés de presse ou des conglomérats industriels civils." },
+            { opts: ["Kamar-Taj", "Asgard", "Xandar", "Themyscira"], intruder: "Themyscira", exp: "Themyscira est l'île cachée des Amazones dans l'univers DC, les trois autres sont des mondes ou royaumes mystiques/cosmiques de Marvel." },
+            { opts: ["Dora Milaje", "Ravageurs", "Les Gardiens de la Galaxie", "La Ligue des Justiciers"], intruder: "La Ligue des Justiciers", exp: "C'est l'équipe principale de DC, les trois autres sont des factions ou groupes de l'univers Marvel." },
+            { opts: ["Tom Holland", "Tobey Maguire", "Andrew Garfield", "Ryan Reynolds"], intruder: "Ryan Reynolds", exp: "Ryan Reynolds incarne Deadpool chez Marvel, les trois autres ont tous incarné Spider-Man au cinéma." },
+            { opts: ["Christian Bale", "Ben Affleck", "Michael Keaton", "Tom Hardy"], intruder: "Tom Hardy", exp: "Tom Hardy incarne le méchant Bane dans The Dark Knight Rises, les trois autres ont tous incarné le héros Batman." },
+            { opts: ["Joaquin Phoenix", "Heath Ledger", "Jared Leto", "Mark Ruffalo"], intruder: "Mark Ruffalo", exp: "Mark Ruffalo incarne Bruce Banner / Hulk chez Marvel, les trois autres ont tous incarné le Joker au cinéma chez DC." },
+            { opts: ["Gal Gadot", "Scarlett Johansson", "Brie Larson", "Elizabeth Olsen"], intruder: "Gal Gadot", exp: "Gal Gadot incarne Wonder Woman chez DC, les trois autres sont des figures féminines principales du MCU." },
+            { opts: ["Jon Favreau", "Joss Whedon", "Anthony & Joe Russo", "Zack Snyder"], intruder: "Zack Snyder", exp: "Zack Snyder est le principal architecte des films DC, les trois autres ont dirigé des films phares du MCU." },
+            { opts: ["Kat Dennings", "Cobie Smulders", "Karen Gillan", "Margot Robbie"], intruder: "Margot Robbie", exp: "Margot Robbie incarne Harley Quinn chez DC, les trois autres jouent des personnages secondaires récurrents du MCU." },
+            { opts: ["Samuel L. Jackson", "Laurence Fishburne", "Clark Gregg", "Cobie Smulders"], intruder: "Laurence Fishburne", exp: "Laurence Fishburne joue Perry White dans le DCEU, les trois autres sont des figures centrales du S.H.I.E.L.D. dans le MCU." },
+            { opts: ["Willem Dafoe", "Michael Keaton", "Jamie Foxx", "Henry Cavill"], intruder: "Henry Cavill", exp: "Henry Cavill incarne Superman, les trois autres ont tous incarné des super-vilains de Spider-Man." },
+            { opts: ["James Gunn", "Taika Waititi", "Kevin Feige", "Christopher Nolan"], intruder: "Christopher Nolan", exp: "Christopher Nolan a réalisé la trilogie Dark Knight pour DC, les trois autres sont des personnalités majeures du MCU." },
+            { opts: ["Patrick Stewart", "Ian McKellen", "Hugh Jackman", "Jesse Eisenberg"], intruder: "Jesse Eisenberg", exp: "Jesse Eisenberg incarne Lex Luthor dans l'univers DC, les trois autres sont des têtes d'affiche historiques de la saga X-Men chez Marvel." },
+            { opts: ["Pepper Potts", "Jane Foster", "Lois Lane", "Morgan Stark"], intruder: "Lois Lane", exp: "Lois Lane est la journaliste et compagne de Superman chez DC, les trois autres sont des proches ou compagnes de personnages du MCU." },
+            { opts: ["Alfred Pennyworth", "Happy Hogan", "Jarvis", "Frigga"], intruder: "Alfred Pennyworth", exp: "Alfred Pennyworth est le fidèle majordome de Bruce Wayne chez DC, les trois autres évoluent dans l'entourage de Tony Stark ou Thor chez Marvel." },
+            { opts: ["Jimmy Olsen", "Lois Lane", "Perry White", "Ned Leeds"], intruder: "Ned Leeds", exp: "Ned Leeds est le meilleur ami de Peter Parker dans le MCU, les trois autres font partie de l'équipe du journal Daily Planet chez DC." },
+            { opts: ["Red Skull", "Zemo", "Alexander Pierce", "Magneto"], intruder: "Magneto", exp: "Magneto est un leader de mutants chez les X-Men, les trois autres sont des humains dirigeants ou agents de l'organisation Hydra dans le MCU." },
+            { opts: ["Le Faucon", "Bucky Barnes", "John Walker", "Thor"], intruder: "Thor", exp: "Thor est un dieu d'Asgard, les trois autres ont tous porté ou hérité du bouclier et du rôle de Captain America dans le MCU." },
+            { opts: ["Thanos", "Ego", "Ronan l'Accusateur", "Zemo"], intruder: "Zemo", exp: "Zemo est un simple humain sans super-pouvoir ni armée cosmique, les trois autres sont des méchants cosmiques majeurs galactiques." },
+            { opts: ["Loki", "Sylvie", "Classic Loki", "Mobius"], intruder: "Mobius", exp: "Mobius est un agent humain de la TVA, les trois autres sont de véritables variants multiversels du dieu Loki." },
+            { opts: ["Peter Parker", "Clark Kent", "Bruce Wayne", "Diana Prince"], intruder: "Peter Parker", exp: "Peter Parker est un super-héros de l'univers Marvel, les trois autres composent la Trinité emblématique de l'univers DC." },
+            { opts: ["Steve Rogers", "Tony Stark", "Thor", "Lois Lane"], intruder: "Lois Lane", exp: "Lois Lane est un personnage féminin civil de DC, les trois autres sont les piliers fondateurs masculins des Avengers." },
+            { opts: ["Captain America", "Iron Man", "Thor", "Batman"], intruder: "Batman", exp: "Batman est le chevalier noir de l'univers DC, les trois autres forment le trio principal des Avengers." }
+        ];
+
+        let activeGrids = [];
+        let currentGridIndex = 0;
+        let intrusScore = 0;
+        let currentIntruderName = "";
+        let hasAnsweredCurrent = false;
+
+        function startIntrusGame() {
+            playTone(820, 'sine', 0.15, 0.08);
+            document.getElementById('gameBriefingScreen').style.display = 'none';
+            document.getElementById('game8PlayArea').style.display = 'flex';
+
+            // Mélanger les 60 grilles et en prendre 15
+            let shuffled = [...intrusDatabase].sort(() => Math.random() - 0.5);
+            activeGrids = shuffled.slice(0, 15);
+
+            currentGridIndex = 0;
+            intrusScore = 0;
+            updateIntrusScoreUI();
+            loadGrid(0);
+        }
+
+        function resetIntrusGame() {
+            playTone(580, 'triangle', 0.15, 0.08);
+            document.getElementById('globalModal').style.display = 'none';
+            document.getElementById('game8PlayArea').style.display = 'none';
+            document.getElementById('gameBriefingScreen').style.display = 'flex';
+        }
+
+        function loadGrid(index) {
+            currentGridIndex = index;
+            hasAnsweredCurrent = false;
+            const item = activeGrids[index];
+
+            document.getElementById('intrusRoundIndicator').textContent = `GRILLE ${index + 1} / 15`;
+            currentIntruderName = item.intruder;
+
+            // Mélanger les 4 options pour que l'intrus change de bouton à chaque manche
+            let shuffledOpts = [...item.opts].sort(() => Math.random() - 0.5);
+
+            const gridContainer = document.getElementById('optionsGrid');
+            gridContainer.innerHTML = '';
+
+            shuffledOpts.forEach((optText) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = optText;
+                btn.onclick = () => selectOption(optText, btn);
+                gridContainer.appendChild(btn);
+            });
+
+            document.getElementById('explanationBox').style.display = 'none';
+            document.getElementById('nextGridBtn').style.display = 'none';
+        }
+
+        function selectOption(selectedText, clickedBtn) {
+            if (hasAnsweredCurrent) return;
+            hasAnsweredCurrent = true;
+
+            const item = activeGrids[currentGridIndex];
+            const allButtons = document.querySelectorAll('.option-btn');
+
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === currentIntruderName) {
+                    btn.classList.add('correct-intruder');
+                } else if (btn === clickedBtn && selectedText !== currentIntruderName) {
+                    btn.classList.add('wrong-selected');
+                } else {
+                    btn.classList.add('dimmed');
+                }
+            });
+
+            const statusEl = document.getElementById('explanationStatus');
+            if (selectedText === currentIntruderName) {
+                intrusScore++;
+                playTone(920, 'sine', 0.2, 0.09);
+                statusEl.textContent = "✅ INTRUS TROUVÉ PAR LE TCHAT !";
+                statusEl.style.color = "var(--green)";
+            } else {
+                playTone(280, 'triangle', 0.22, 0.09);
+                statusEl.textContent = "❌ MAUVAIS CHOIX !";
+                statusEl.style.color = "var(--red)";
+            }
+
+            document.getElementById('explanationDetail').textContent = `Intrus : ${currentIntruderName}. ${item.exp}`;
+            document.getElementById('explanationBox').style.display = 'block';
+            document.getElementById('nextGridBtn').style.display = 'block';
+
+            updateIntrusScoreUI();
+        }
+
+        function nextGrid() {
+            playTone(650, 'sine', 0.1, 0.05);
+            if (currentGridIndex < activeGrids.length - 1) {
+                loadGrid(currentGridIndex + 1);
+            } else {
+                showIntrusFinalSummary();
+            }
+        }
+
+        function updateIntrusScoreUI() {
+            document.getElementById('intrusScoreDisplay').textContent = intrusScore;
+        }
+
+        function showIntrusFinalSummary() {
+            playTone(980, 'sine', 0.25, 0.1);
+            document.getElementById('game8PlayArea').style.display = 'none';
+
+            const modal = document.getElementById('globalModal');
+            const title = document.getElementById('globalResultTitle');
+            const scoreText = document.getElementById('globalScoreText');
+
+            scoreText.textContent = `Score final de la communauté : ${intrusScore} / 15 bonnes réponses !`;
+
+            if (intrusScore >= 13) {
+                title.textContent = "DÉTECTIVES DU MULTIVERS !";
+                title.style.color = "var(--green)";
+            } else if (intrusScore >= 8) {
+                title.textContent = "EXCELLENTE LOGIQUE TACTIQUE !";
+                title.style.color = "var(--cyan)";
+            } else {
+                title.textContent = "LES PIÈGES ÉTAIENT RURAUX !";
+                title.style.color = "var(--gold)";
+            }
+
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
